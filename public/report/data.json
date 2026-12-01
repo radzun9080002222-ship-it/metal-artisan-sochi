@@ -3,9 +3,9 @@
     "campaign_id": 712813448,
     "campaign_name": "БНС | Краснодарский край | Поиск | ЕПК",
     "counter_id": 110755114,
-    "updated_at": "2026-11-30T18:08:09+03:00",
-    "period_from": "2026-11-01",
-    "period_to": "2026-11-30",
+    "updated_at": "2026-12-02T01:26:17+03:00",
+    "period_from": "2026-11-03",
+    "period_to": "2026-12-02",
     "week_from": "2026-11-30",
     "budget_week": 10000,
     "cpc_cap": 220,
@@ -16,25 +16,25 @@
     "filter_granularity": "day"
   },
   "totals": {
-    "spend": 2913.16,
+    "spend": 2749.39,
     "impressions": null,
-    "clicks": 43,
+    "clicks": 40,
     "ctr": null,
-    "cpc": 67.75,
+    "cpc": 68.73,
     "leads_total": 0,
     "contact_actions_total": 4,
     "conversion_rate": 0.0,
     "cpl": null,
-    "bounce_rate": 33.3
+    "bounce_rate": 34.4
   },
   "weekly": {
-    "spend": 0.0,
-    "clicks": 0
+    "spend": 70.33,
+    "clicks": 1
   },
   "metrika": {
-    "visits": 63,
-    "users": 38,
-    "bounce_rate": 33.3,
+    "visits": 61,
+    "users": 36,
+    "bounce_rate": 34.4,
     "page_depth": 1.0,
     "avg_duration_sec": 41
   },
@@ -72,50 +72,10 @@
       "name": "Переход в MAX",
       "kind": "contact",
       "count": 4,
-      "cpl": 728.29
+      "cpl": 687.35
     }
   ],
   "daily": [
-    {
-      "date": "2026-11-01",
-      "spend": 101.16,
-      "impressions": null,
-      "clicks": 1,
-      "visits": 1,
-      "users": 1,
-      "bounce_rate": 0.0,
-      "page_depth": 1.0,
-      "avg_duration_sec": 15,
-      "goals": {
-        "584981732": 0,
-        "584982228": 0,
-        "584982462": 0,
-        "584982463": 0,
-        "585122111": 0
-      },
-      "leads": 0,
-      "contact_actions": 0
-    },
-    {
-      "date": "2026-11-02",
-      "spend": 132.93,
-      "impressions": null,
-      "clicks": 3,
-      "visits": 2,
-      "users": 2,
-      "bounce_rate": 0.0,
-      "page_depth": 1.0,
-      "avg_duration_sec": 15,
-      "goals": {
-        "584981732": 0,
-        "584982228": 0,
-        "584982462": 0,
-        "584982463": 0,
-        "585122111": 0
-      },
-      "leads": 0,
-      "contact_actions": 0
-    },
     {
       "date": "2026-11-03",
       "spend": 22.75,
@@ -658,11 +618,11 @@
     },
     {
       "date": "2026-11-30",
-      "spend": 0.0,
+      "spend": 70.33,
       "impressions": null,
-      "clicks": 0,
-      "visits": 2,
-      "users": 1,
+      "clicks": 1,
+      "visits": 3,
+      "users": 2,
       "bounce_rate": 0.0,
       "page_depth": 1.0,
       "avg_duration_sec": 15,
@@ -675,36 +635,49 @@
       },
       "leads": 0,
       "contact_actions": 0
+    },
+    {
+      "date": "2026-12-01",
+      "spend": 0.0,
+      "impressions": null,
+      "clicks": 0,
+      "visits": 0,
+      "users": 0,
+      "bounce_rate": null,
+      "page_depth": null,
+      "avg_duration_sec": null,
+      "goals": {
+        "584981732": 0,
+        "584982228": 0,
+        "584982462": 0,
+        "584982463": 0,
+        "585122111": 0
+      },
+      "leads": 0,
+      "contact_actions": 0
+    },
+    {
+      "date": "2026-12-02",
+      "spend": 0.0,
+      "impressions": null,
+      "clicks": 0,
+      "visits": 0,
+      "users": 0,
+      "bounce_rate": null,
+      "page_depth": null,
+      "avg_duration_sec": null,
+      "goals": {
+        "584981732": 0,
+        "584982228": 0,
+        "584982462": 0,
+        "584982463": 0,
+        "585122111": 0
+      },
+      "leads": 0,
+      "contact_actions": 0
     }
   ],
   "queries": [
-    {
-      "query": "изготовление каркасов для буронабивных свай",
-      "keyword": "изготовление каркасов для буронабивных свай",
-      "impressions": null,
-      "clicks": 1,
-      "spend": 101.16,
-      "leads": null,
-      "date": "2026-11-01"
-    },
-    {
-      "query": "арматурный каркас для фундамента от производителя заказать с гарантией",
-      "keyword": "изготовление арматурных каркасов -бнс",
-      "impressions": null,
-      "clicks": 2,
-      "spend": 61.53,
-      "leads": null,
-      "date": "2026-11-02"
-    },
-    {
-      "query": "сварить металлический каркас на заказ",
-      "keyword": "изготовление армокаркасов -бнс",
-      "impressions": null,
-      "clicks": 1,
-      "spend": 71.4,
-      "leads": null,
-      "date": "2026-11-02"
-    },
     {
       "query": "производство каркасов жби",
       "keyword": "производство арматурных каркасов -бнс",
@@ -1010,6 +983,15 @@
       "spend": 95.16,
       "leads": null,
       "date": "2026-11-26"
+    },
+    {
+      "query": "изготовление металлического каркаса здания заказать",
+      "keyword": "изготовление армокаркасов -бнс",
+      "impressions": null,
+      "clicks": 1,
+      "spend": 70.33,
+      "leads": null,
+      "date": "2026-11-30"
     }
   ],
   "notes": [
