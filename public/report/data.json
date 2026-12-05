@@ -3,9 +3,9 @@
     "campaign_id": 712813448,
     "campaign_name": "БНС | Краснодарский край | Поиск | ЕПК",
     "counter_id": 110755114,
-    "updated_at": "2026-12-04T08:05:49+03:00",
-    "period_from": "2026-11-05",
-    "period_to": "2026-12-04",
+    "updated_at": "2026-12-05T16:10:04+03:00",
+    "period_from": "2026-11-06",
+    "period_to": "2026-12-05",
     "week_from": "2026-11-30",
     "budget_week": 10000,
     "cpc_cap": 220,
@@ -16,27 +16,27 @@
     "filter_granularity": "day"
   },
   "totals": {
-    "spend": 2872.15,
+    "spend": 2372.7,
     "impressions": null,
-    "clicks": 41,
+    "clicks": 39,
     "ctr": null,
-    "cpc": 70.05,
+    "cpc": 60.84,
     "leads_total": 0,
     "contact_actions_total": 4,
     "conversion_rate": 0.0,
     "cpl": null,
-    "bounce_rate": 29.7
+    "bounce_rate": 29.5
   },
   "weekly": {
     "spend": 434.36,
     "clicks": 7
   },
   "metrika": {
-    "visits": 64,
-    "users": 38,
-    "bounce_rate": 29.7,
+    "visits": 61,
+    "users": 36,
+    "bounce_rate": 29.5,
     "page_depth": 1.02,
-    "avg_duration_sec": 41
+    "avg_duration_sec": 42
   },
   "goals": [
     {
@@ -72,30 +72,10 @@
       "name": "Переход в MAX",
       "kind": "contact",
       "count": 4,
-      "cpl": 718.04
+      "cpl": 593.17
     }
   ],
   "daily": [
-    {
-      "date": "2026-11-05",
-      "spend": 499.45,
-      "impressions": null,
-      "clicks": 2,
-      "visits": 4,
-      "users": 4,
-      "bounce_rate": 25.0,
-      "page_depth": 1.0,
-      "avg_duration_sec": 15,
-      "goals": {
-        "584981732": 0,
-        "584982228": 0,
-        "584982462": 0,
-        "584982463": 0,
-        "585122111": 0
-      },
-      "leads": 0,
-      "contact_actions": 0
-    },
     {
       "date": "2026-11-06",
       "spend": 127.86,
@@ -661,6 +641,26 @@
       "spend": 0.0,
       "impressions": null,
       "clicks": 0,
+      "visits": 1,
+      "users": 1,
+      "bounce_rate": 0.0,
+      "page_depth": 1.0,
+      "avg_duration_sec": 16,
+      "goals": {
+        "584981732": 0,
+        "584982228": 0,
+        "584982462": 0,
+        "584982463": 0,
+        "585122111": 0
+      },
+      "leads": 0,
+      "contact_actions": 0
+    },
+    {
+      "date": "2026-12-05",
+      "spend": 0.0,
+      "impressions": null,
+      "clicks": 0,
       "visits": 0,
       "users": 0,
       "bounce_rate": null,
@@ -678,24 +678,6 @@
     }
   ],
   "queries": [
-    {
-      "query": "свайные каркасы условия хранения и эксплуатации",
-      "keyword": "каркасы для свай -буронабивной -бнс -арматурный -изготовление",
-      "impressions": null,
-      "clicks": 1,
-      "spend": 135.59,
-      "leads": null,
-      "date": "2026-11-05"
-    },
-    {
-      "query": "уралсиб допуск на установку каркасов бнс",
-      "keyword": "каркас БНС -купить -изготовление -армавир -туапсе -кж -стоимость -цена -заказывать -геленджик -арматурный -чертеж -краснодар -производитель -сочи -новороссийск -опт -анапа -производство",
-      "impressions": null,
-      "clicks": 1,
-      "spend": 363.86,
-      "leads": null,
-      "date": "2026-11-05"
-    },
     {
       "query": "изготовление каркасов металлических",
       "keyword": "изготовление армокаркасов -бнс",
