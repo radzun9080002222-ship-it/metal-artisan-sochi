@@ -3,9 +3,9 @@
     "campaign_id": 712813448,
     "campaign_name": "БНС | Краснодарский край | Поиск | ЕПК",
     "counter_id": 110755114,
-    "updated_at": "2026-12-10T22:27:02+03:00",
-    "period_from": "2026-11-11",
-    "period_to": "2026-12-10",
+    "updated_at": "2026-12-11T23:40:15+03:00",
+    "period_from": "2026-11-12",
+    "period_to": "2026-12-11",
     "week_from": "2026-12-07",
     "budget_week": 10000,
     "cpc_cap": 220,
@@ -16,27 +16,27 @@
     "filter_granularity": "day"
   },
   "totals": {
-    "spend": 1991.42,
+    "spend": 1931.25,
     "impressions": null,
-    "clicks": 32,
+    "clicks": 31,
     "ctr": null,
-    "cpc": 62.23,
+    "cpc": 62.3,
     "leads_total": 0,
     "contact_actions_total": 4,
     "conversion_rate": 0.0,
     "cpl": null,
-    "bounce_rate": 28.8
+    "bounce_rate": 28.6
   },
   "weekly": {
     "spend": 95.35,
     "clicks": 2
   },
   "metrika": {
-    "visits": 52,
-    "users": 29,
-    "bounce_rate": 28.8,
+    "visits": 49,
+    "users": 27,
+    "bounce_rate": 28.6,
     "page_depth": 1.02,
-    "avg_duration_sec": 35
+    "avg_duration_sec": 37
   },
   "goals": [
     {
@@ -72,30 +72,10 @@
       "name": "Переход в MAX",
       "kind": "contact",
       "count": 4,
-      "cpl": 497.86
+      "cpl": 482.81
     }
   ],
   "daily": [
-    {
-      "date": "2026-11-11",
-      "spend": 60.18,
-      "impressions": null,
-      "clicks": 1,
-      "visits": 3,
-      "users": 2,
-      "bounce_rate": 33.3,
-      "page_depth": 1.0,
-      "avg_duration_sec": 10,
-      "goals": {
-        "584981732": 0,
-        "584982228": 0,
-        "584982462": 0,
-        "584982463": 0,
-        "585122111": 0
-      },
-      "leads": 0,
-      "contact_actions": 0
-    },
     {
       "date": "2026-11-12",
       "spend": 175.17,
@@ -675,18 +655,29 @@
       },
       "leads": 0,
       "contact_actions": 0
+    },
+    {
+      "date": "2026-12-11",
+      "spend": 0.0,
+      "impressions": null,
+      "clicks": 0,
+      "visits": 0,
+      "users": 0,
+      "bounce_rate": null,
+      "page_depth": null,
+      "avg_duration_sec": null,
+      "goals": {
+        "584981732": 0,
+        "584982228": 0,
+        "584982462": 0,
+        "584982463": 0,
+        "585122111": 0
+      },
+      "leads": 0,
+      "contact_actions": 0
     }
   ],
   "queries": [
-    {
-      "query": "изготовление металлокаркаса на болтовых соединениях",
-      "keyword": "изготовление арматурных каркасов -бнс",
-      "impressions": null,
-      "clicks": 1,
-      "spend": 60.18,
-      "leads": null,
-      "date": "2026-11-11"
-    },
     {
       "query": "изготовление арматурных каркасов краснодар",
       "keyword": "изготовление арматурных каркасов -бнс",
