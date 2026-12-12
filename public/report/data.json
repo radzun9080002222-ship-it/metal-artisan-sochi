@@ -3,9 +3,9 @@
     "campaign_id": 712813448,
     "campaign_name": "БНС | Краснодарский край | Поиск | ЕПК",
     "counter_id": 110755114,
-    "updated_at": "2026-12-11T23:40:15+03:00",
-    "period_from": "2026-11-12",
-    "period_to": "2026-12-11",
+    "updated_at": "2026-12-12T22:27:42+03:00",
+    "period_from": "2026-11-13",
+    "period_to": "2026-12-12",
     "week_from": "2026-12-07",
     "budget_week": 10000,
     "cpc_cap": 220,
@@ -16,11 +16,11 @@
     "filter_granularity": "day"
   },
   "totals": {
-    "spend": 1931.25,
+    "spend": 1756.08,
     "impressions": null,
-    "clicks": 31,
+    "clicks": 30,
     "ctr": null,
-    "cpc": 62.3,
+    "cpc": 58.54,
     "leads_total": 0,
     "contact_actions_total": 4,
     "conversion_rate": 0.0,
@@ -35,8 +35,8 @@
     "visits": 49,
     "users": 27,
     "bounce_rate": 28.6,
-    "page_depth": 1.02,
-    "avg_duration_sec": 37
+    "page_depth": 1.04,
+    "avg_duration_sec": 41
   },
   "goals": [
     {
@@ -72,30 +72,10 @@
       "name": "Переход в MAX",
       "kind": "contact",
       "count": 4,
-      "cpl": 482.81
+      "cpl": 439.02
     }
   ],
   "daily": [
-    {
-      "date": "2026-11-12",
-      "spend": 175.17,
-      "impressions": null,
-      "clicks": 1,
-      "visits": 1,
-      "users": 1,
-      "bounce_rate": 0.0,
-      "page_depth": 1.0,
-      "avg_duration_sec": 16,
-      "goals": {
-        "584981732": 0,
-        "584982228": 0,
-        "584982462": 0,
-        "584982463": 0,
-        "585122111": 0
-      },
-      "leads": 0,
-      "contact_actions": 0
-    },
     {
       "date": "2026-11-13",
       "spend": 0.0,
@@ -641,11 +621,11 @@
       "spend": 0.0,
       "impressions": null,
       "clicks": 0,
-      "visits": 0,
-      "users": 0,
-      "bounce_rate": null,
-      "page_depth": null,
-      "avg_duration_sec": null,
+      "visits": 1,
+      "users": 1,
+      "bounce_rate": 0.0,
+      "page_depth": 2.0,
+      "avg_duration_sec": 206,
       "goals": {
         "584981732": 0,
         "584982228": 0,
@@ -675,18 +655,29 @@
       },
       "leads": 0,
       "contact_actions": 0
+    },
+    {
+      "date": "2026-12-12",
+      "spend": 0.0,
+      "impressions": null,
+      "clicks": 0,
+      "visits": 0,
+      "users": 0,
+      "bounce_rate": null,
+      "page_depth": null,
+      "avg_duration_sec": null,
+      "goals": {
+        "584981732": 0,
+        "584982228": 0,
+        "584982462": 0,
+        "584982463": 0,
+        "585122111": 0
+      },
+      "leads": 0,
+      "contact_actions": 0
     }
   ],
   "queries": [
-    {
-      "query": "изготовление арматурных каркасов краснодар",
-      "keyword": "изготовление арматурных каркасов -бнс",
-      "impressions": null,
-      "clicks": 1,
-      "spend": 175.17,
-      "leads": null,
-      "date": "2026-11-12"
-    },
     {
       "query": "для чего арматурному каркасу бнс конусная форма",
       "keyword": "арматурные каркасы БНС",
