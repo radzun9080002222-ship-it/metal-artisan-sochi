@@ -3,9 +3,9 @@
     "campaign_id": 712813448,
     "campaign_name": "БНС | Краснодарский край | Поиск | ЕПК",
     "counter_id": 110755114,
-    "updated_at": "2026-12-18T13:27:09+03:00",
-    "period_from": "2026-11-19",
-    "period_to": "2026-12-18",
+    "updated_at": "2026-12-19T12:57:19+03:00",
+    "period_from": "2026-11-20",
+    "period_to": "2026-12-19",
     "week_from": "2026-12-14",
     "budget_week": 10000,
     "cpc_cap": 220,
@@ -16,27 +16,27 @@
     "filter_granularity": "day"
   },
   "totals": {
-    "spend": 1014.25,
+    "spend": 936.68,
     "impressions": null,
-    "clicks": 15,
+    "clicks": 14,
     "ctr": null,
-    "cpc": 67.62,
+    "cpc": 66.91,
     "leads_total": 0,
     "contact_actions_total": 4,
     "conversion_rate": 0.0,
     "cpl": null,
-    "bounce_rate": 12.1
+    "bounce_rate": 12.9
   },
   "weekly": {
     "spend": 0.0,
     "clicks": 0
   },
   "metrika": {
-    "visits": 33,
-    "users": 16,
-    "bounce_rate": 12.1,
+    "visits": 31,
+    "users": 15,
+    "bounce_rate": 12.9,
     "page_depth": 1.06,
-    "avg_duration_sec": 58
+    "avg_duration_sec": 60
   },
   "goals": [
     {
@@ -72,30 +72,10 @@
       "name": "Переход в MAX",
       "kind": "contact",
       "count": 4,
-      "cpl": 253.56
+      "cpl": 234.17
     }
   ],
   "daily": [
-    {
-      "date": "2026-11-19",
-      "spend": 77.57,
-      "impressions": null,
-      "clicks": 1,
-      "visits": 2,
-      "users": 2,
-      "bounce_rate": 0.0,
-      "page_depth": 1.0,
-      "avg_duration_sec": 15,
-      "goals": {
-        "584981732": 0,
-        "584982228": 0,
-        "584982462": 0,
-        "584982463": 0,
-        "585122111": 0
-      },
-      "leads": 0,
-      "contact_actions": 0
-    },
     {
       "date": "2026-11-20",
       "spend": 133.62,
@@ -675,18 +655,29 @@
       },
       "leads": 0,
       "contact_actions": 0
+    },
+    {
+      "date": "2026-12-19",
+      "spend": 0.0,
+      "impressions": null,
+      "clicks": 0,
+      "visits": 0,
+      "users": 0,
+      "bounce_rate": null,
+      "page_depth": null,
+      "avg_duration_sec": null,
+      "goals": {
+        "584981732": 0,
+        "584982228": 0,
+        "584982462": 0,
+        "584982463": 0,
+        "585122111": 0
+      },
+      "leads": 0,
+      "contact_actions": 0
     }
   ],
   "queries": [
-    {
-      "query": "адлер изготовление металлических каркасов",
-      "keyword": "изготовление армокаркасов -бнс",
-      "impressions": null,
-      "clicks": 1,
-      "spend": 77.57,
-      "leads": null,
-      "date": "2026-11-19"
-    },
     {
       "query": "каркас свай круглый кр1",
       "keyword": "арматурные каркасы для свай -буронабивной -бнс",
@@ -808,6 +799,6 @@
   "notes": [
     "Расходы и клики получены из отчёта Метрики «Директ, расходы» строго по кампании БНС.",
     "Показы и CTR без доступа к Direct API недоступны и в отчёте не рассчитываются.",
-    "Накоплено 15 кликов. Для выводов о масштабировании нужно не менее 30 — пока это наблюдения, а не статистика."
+    "Накоплено 14 кликов. Для выводов о масштабировании нужно не менее 30 — пока это наблюдения, а не статистика."
   ]
 }
