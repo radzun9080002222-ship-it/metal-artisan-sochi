@@ -3,9 +3,9 @@
     "campaign_id": 712813448,
     "campaign_name": "БНС | Краснодарский край | Поиск | ЕПК",
     "counter_id": 110755114,
-    "updated_at": "2026-12-19T12:57:19+03:00",
-    "period_from": "2026-11-20",
-    "period_to": "2026-12-19",
+    "updated_at": "2026-12-20T13:00:15+03:00",
+    "period_from": "2026-11-21",
+    "period_to": "2026-12-20",
     "week_from": "2026-12-14",
     "budget_week": 10000,
     "cpc_cap": 220,
@@ -16,27 +16,27 @@
     "filter_granularity": "day"
   },
   "totals": {
-    "spend": 936.68,
+    "spend": 803.06,
     "impressions": null,
-    "clicks": 14,
+    "clicks": 13,
     "ctr": null,
-    "cpc": 66.91,
+    "cpc": 61.77,
     "leads_total": 0,
-    "contact_actions_total": 4,
+    "contact_actions_total": 2,
     "conversion_rate": 0.0,
     "cpl": null,
-    "bounce_rate": 12.9
+    "bounce_rate": 13.3
   },
   "weekly": {
     "spend": 0.0,
     "clicks": 0
   },
   "metrika": {
-    "visits": 31,
+    "visits": 30,
     "users": 15,
-    "bounce_rate": 12.9,
-    "page_depth": 1.06,
-    "avg_duration_sec": 60
+    "bounce_rate": 13.3,
+    "page_depth": 1.07,
+    "avg_duration_sec": 34
   },
   "goals": [
     {
@@ -71,31 +71,11 @@
       "id": 585122111,
       "name": "Переход в MAX",
       "kind": "contact",
-      "count": 4,
-      "cpl": 234.17
+      "count": 2,
+      "cpl": 401.53
     }
   ],
   "daily": [
-    {
-      "date": "2026-11-20",
-      "spend": 133.62,
-      "impressions": null,
-      "clicks": 1,
-      "visits": 1,
-      "users": 1,
-      "bounce_rate": 0.0,
-      "page_depth": 1.0,
-      "avg_duration_sec": 860,
-      "goals": {
-        "584981732": 0,
-        "584982228": 0,
-        "584982462": 0,
-        "584982463": 0,
-        "585122111": 2
-      },
-      "leads": 0,
-      "contact_actions": 2
-    },
     {
       "date": "2026-11-21",
       "spend": 0.0,
@@ -675,18 +655,29 @@
       },
       "leads": 0,
       "contact_actions": 0
+    },
+    {
+      "date": "2026-12-20",
+      "spend": 0.0,
+      "impressions": null,
+      "clicks": 0,
+      "visits": 0,
+      "users": 0,
+      "bounce_rate": null,
+      "page_depth": null,
+      "avg_duration_sec": null,
+      "goals": {
+        "584981732": 0,
+        "584982228": 0,
+        "584982462": 0,
+        "584982463": 0,
+        "585122111": 0
+      },
+      "leads": 0,
+      "contact_actions": 0
     }
   ],
   "queries": [
-    {
-      "query": "каркас свай круглый кр1",
-      "keyword": "арматурные каркасы для свай -буронабивной -бнс",
-      "impressions": null,
-      "clicks": 1,
-      "spend": 133.62,
-      "leads": null,
-      "date": "2026-11-20"
-    },
     {
       "query": "краснодар завод по производству арматурных каркасов буронабивных свай",
       "keyword": "производство арматурных каркасов -бнс",
@@ -799,6 +790,6 @@
   "notes": [
     "Расходы и клики получены из отчёта Метрики «Директ, расходы» строго по кампании БНС.",
     "Показы и CTR без доступа к Direct API недоступны и в отчёте не рассчитываются.",
-    "Накоплено 14 кликов. Для выводов о масштабировании нужно не менее 30 — пока это наблюдения, а не статистика."
+    "Накоплено 13 кликов. Для выводов о масштабировании нужно не менее 30 — пока это наблюдения, а не статистика."
   ]
 }
