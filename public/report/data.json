@@ -3,9 +3,9 @@
     "campaign_id": 712813448,
     "campaign_name": "БНС | Краснодарский край | Поиск | ЕПК",
     "counter_id": 110755114,
-    "updated_at": "2026-12-22T14:16:42+03:00",
-    "period_from": "2026-11-23",
-    "period_to": "2026-12-22",
+    "updated_at": "2026-12-23T14:19:58+03:00",
+    "period_from": "2026-11-24",
+    "period_to": "2026-12-23",
     "week_from": "2026-12-21",
     "budget_week": 10000,
     "cpc_cap": 220,
@@ -22,21 +22,21 @@
     "ctr": null,
     "cpc": 61.77,
     "leads_total": 0,
-    "contact_actions_total": 2,
+    "contact_actions_total": 1,
     "conversion_rate": 0.0,
     "cpl": null,
-    "bounce_rate": 13.3
+    "bounce_rate": 14.3
   },
   "weekly": {
     "spend": 0.0,
     "clicks": 0
   },
   "metrika": {
-    "visits": 30,
+    "visits": 28,
     "users": 15,
-    "bounce_rate": 13.3,
+    "bounce_rate": 14.3,
     "page_depth": 1.07,
-    "avg_duration_sec": 34
+    "avg_duration_sec": 35
   },
   "goals": [
     {
@@ -71,31 +71,11 @@
       "id": 585122111,
       "name": "Переход в MAX",
       "kind": "contact",
-      "count": 2,
-      "cpl": 401.53
+      "count": 1,
+      "cpl": 803.06
     }
   ],
   "daily": [
-    {
-      "date": "2026-11-23",
-      "spend": 0.0,
-      "impressions": null,
-      "clicks": 0,
-      "visits": 2,
-      "users": 1,
-      "bounce_rate": 0.0,
-      "page_depth": 1.0,
-      "avg_duration_sec": 20,
-      "goals": {
-        "584981732": 0,
-        "584982228": 0,
-        "584982462": 0,
-        "584982463": 0,
-        "585122111": 1
-      },
-      "leads": 0,
-      "contact_actions": 1
-    },
     {
       "date": "2026-11-24",
       "spend": 0.0,
@@ -658,6 +638,26 @@
     },
     {
       "date": "2026-12-22",
+      "spend": 0.0,
+      "impressions": null,
+      "clicks": 0,
+      "visits": 0,
+      "users": 0,
+      "bounce_rate": null,
+      "page_depth": null,
+      "avg_duration_sec": null,
+      "goals": {
+        "584981732": 0,
+        "584982228": 0,
+        "584982462": 0,
+        "584982463": 0,
+        "585122111": 0
+      },
+      "leads": 0,
+      "contact_actions": 0
+    },
+    {
+      "date": "2026-12-23",
       "spend": 0.0,
       "impressions": null,
       "clicks": 0,
