@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { ArrowRight, ArrowLeft, ArrowUpRight, Check } from "lucide-react";
-import { Contact, Film, Layout, More, Order } from "@/components/site/shell";
+import { Contact, EstimateLink, Film, Layout, More, Order } from "@/components/site/shell";
 import { filters } from "@/lib/fleet";
 import { Profile } from "@/components/site/identity";
 import { Gallery, Faq, Steps } from "@/components/site/sections";
@@ -147,7 +147,7 @@ function Hero() {
                   <ArrowUpRight size={20} />
                 </a>
               ) : (
-                <Order service={slide.service} />
+                <EstimateLink service={slide.service} />
               )}
               {index === 0 ? (
                 <Film />

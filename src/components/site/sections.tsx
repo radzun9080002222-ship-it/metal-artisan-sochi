@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, Plus, Expand } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Order } from "./shell";
+import { EstimateLink, Order } from "./shell";
 
 export function Faq({ items }: { items: { q: string; a: string }[] }) {
   return (
@@ -102,7 +102,7 @@ export function InsideHero({
         <h1>{title}</h1>
         <p>{lead}</p>
         <div className="controls">
-          {service && <Order page={page} service={service} />}
+          {service && <EstimateLink page={page} service={service} />}
           {children}
         </div>
       </div>

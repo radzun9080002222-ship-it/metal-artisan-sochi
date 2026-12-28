@@ -72,16 +72,37 @@ export function FormFrame({ src, title }: { src: string; title: string }) {
   );
 }
 
+export function EstimateLink({ service, page }: { service: string; page?: string }) {
+  return (
+    <a
+      className="action"
+      href={maxLink}
+      target="_blank"
+      rel="noreferrer"
+      title="Открыть чат в MAX"
+      aria-label="Рассчитать стоимость в MAX"
+      data-estimate-service={service}
+      onClick={() => {
+        if (page) reachGoal("b2c_cta_click", { page, place: "hero" });
+        trackMessenger(page, "max");
+      }}
+    >
+      Рассчитать стоимость
+      <ArrowUpRight size={19} aria-hidden />
+    </a>
+  );
+}
+
 export function Order({
   service,
-  children = "Рассчитать стоимость",
+  children,
   className = "action",
   rent = false,
   page,
   place = "hero",
 }: {
   service: string;
-  children?: ReactNode;
+  children: ReactNode;
   className?: string;
   rent?: boolean;
   page?: string;

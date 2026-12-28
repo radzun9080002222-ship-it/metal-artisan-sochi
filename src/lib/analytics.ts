@@ -76,7 +76,10 @@ export function bindContactGoals(report: typeof reachGoal) {
     if (!link) return;
 
     if (link.protocol === "tel:") report("click_phone", { channel: "phone" });
-    if (link.hostname === "max.ru") report("click_max", { channel: "max" });
+    if (link.hostname === "max.ru") {
+      const service = link.dataset.estimateService;
+      report("click_max", { channel: "max", ...(service && { place: "estimate", service }) });
+    }
     if (link.hostname === "wa.me") report("click_whatsapp", { channel: "whatsapp" });
     if (link.hostname === "t.me") report("click_telegram", { channel: "telegram" });
   });

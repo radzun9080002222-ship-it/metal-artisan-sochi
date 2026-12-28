@@ -57,6 +57,13 @@ async function intercept(route) {
     tagCount++;
     return route.fulfill({ contentType: "application/javascript", body: "/* use ym.a */" });
   }
+  if (
+    url.href.startsWith("https://max.ru/u/") &&
+    req.isNavigationRequest() &&
+    req.method() === "GET"
+  ) {
+    return route.fulfill({ contentType: "text/html", body: "<title>Mock MAX</title>" });
+  }
   if (url.href === endpoint && ["POST", "OPTIONS"].includes(req.method())) {
     const headers = {
       "Access-Control-Allow-Origin": origin,
@@ -158,6 +165,28 @@ async function run(browser) {
       await goals(selector + " " + channel, expected);
     }
   }
+  async function estimate(service, pageName) {
+    const link = page.locator(".controls a.action").filter({ hasText: "Рассчитать стоимость" });
+    const max = await page
+      .locator('.quick-contact a[href^="https://max.ru/u/"]')
+      .getAttribute("href");
+    assert.equal(await link.getAttribute("href"), max);
+    assert.equal(await link.getAttribute("target"), "_blank");
+    const [chat] = await Promise.all([
+      context.waitForEvent("page", { timeout: 4500 }),
+      link.click(),
+    ]);
+    await chat.waitForURL(max, { timeout: 4500 });
+    assert.equal(await chat.title(), "Mock MAX");
+    await chat.close();
+    assert.equal(await page.getByRole("dialog").count(), 0);
+    const expected = { click_max: { channel: "max", place: "estimate", service } };
+    if (pageName) {
+      expected.b2c_cta_click = { page: pageName, place: "hero" };
+      expected.b2c_messenger_click = { page: pageName, channel: "max" };
+    }
+    await goals("MAX " + service, expected);
+  }
   async function submit({ pageName, source, campaign, rent = false, vacancy, error = false }) {
     const frame = page.url().includes("request/") ? page : page.frameLocator("iframe");
     if (vacancy) {
@@ -223,6 +252,11 @@ async function run(browser) {
   }
 
   await goto("/?" + new URLSearchParams(firstCampaign));
+  await estimate("Металлоконструкции и каркасы БНС");
+  await click(page.getByRole("button", { name: "Следующий слайд" }));
+  await estimate("Каркасы БНС");
+  await click(page.getByRole("button", { name: "Следующий слайд" }));
+  assert.equal(await page.locator(".mast a.action").getAttribute("href"), "/arenda-spetstehniki/");
   await contacts(".quick-contact", ["max", "phone"]);
   const messengers = ["max", "telegram", "whatsapp"];
   await contacts("footer", [...messengers, "phone"]);
@@ -232,6 +266,7 @@ async function run(browser) {
   await submit({ pageName: "index", source: "site_form", campaign: firstCampaign, error: true });
 
   await goto("/metalloobrabotka/");
+  await estimate("Металлообработка", "metalloobrabotka");
   await contacts(".quick-contact", ["max"], "metalloobrabotka");
   await contacts(".contact .messengers", messengers, "metalloobrabotka");
   await contacts("footer .messengers", messengers, "metalloobrabotka");
@@ -268,9 +303,18 @@ async function run(browser) {
     error: true,
   });
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  await goto("/chastnym/");
+  await estimate("Частным лицам", "chastnym");
+  await goto("/svarochnye-raboty/");
+  await estimate("Сварные изделия для дома", "svarochnye-raboty");
+  await goto("/metallokonstruktsii/");
+  await estimate("Изготовление металлоконструкций");
   await goto("/karkasy-bns/");
-  await click(page.locator(".inside button.action").first());
-  await goals("BNS CTA");
+  await estimate("Арматурные каркасы БНС");
+  await page.setViewportSize({ width: 1370, height: 900 });
+  await click(page.locator(".contact button.action"));
+  await goals("BNS form");
   await submit({ pageName: "index", source: "site_form", campaign: secondCampaign });
   await goto("/request/?" + new URLSearchParams(firstCampaign));
   await submit({ pageName: "index", source: "site_form", campaign: firstCampaign, error: true });
