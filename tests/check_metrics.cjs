@@ -92,17 +92,6 @@ async function run(browser) {
     viewport: { width: 1370, height: 900 },
   });
   await context.route("**/*", intercept);
-  // Keep the actual React and delegated event handlers. Only cancel leaving the page.
-  await context.addInitScript(() => {
-    document.addEventListener(
-      "click",
-      (e) => {
-        const target = e.target.closest?.("a[href]");
-        if (target && target.origin !== location.origin) e.preventDefault();
-      },
-      true,
-    );
-  });
   const page = await context.newPage();
   page.setDefaultTimeout(4500);
   page.on("pageerror", (e) => failures.push("Uncaught " + e.message));
@@ -147,7 +136,13 @@ async function run(browser) {
     console.log("Checked page", new URL(origin + url).pathname);
   }
   async function click(locator) {
-    await locator.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await locator.evaluate((el) => {
+      // Install in the final document of each iframe. Never launch a phone or chat app.
+      if (el.matches("a[href]") && el.origin !== location.origin) {
+        el.addEventListener("click", (event) => event.preventDefault(), { once: true });
+      }
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+    });
     await locator.click();
   }
   async function contacts(selector, list, pageName) {
@@ -216,7 +211,13 @@ async function run(browser) {
       pageName + " submission",
       vacancy
         ? { vacancy_form_submit_success: { vacancy, source } }
-        : { lead_submit_success: { page: pageName, source, service: data.service } },
+        : {
+            [rent ? "rental_lead_submit_success" : "lead_submit_success"]: {
+              page: pageName,
+              source,
+              service: data.service,
+            },
+          },
     );
     console.log("Checked form", pageName, error ? "(error, phone, retry)" : "(success)");
   }
@@ -243,7 +244,13 @@ async function run(browser) {
   await goals("catalog filter", { rental_filter: { task: "Перевозка" } });
   await click(page.locator("#kamaz button.more"));
   await goals("equipment CTA", { rental_request_click: {} });
-  await submit({ pageName: "rent", source: "site_form", rent: true, campaign: firstCampaign });
+  await submit({
+    pageName: "rent",
+    source: "site_form",
+    rent: true,
+    error: true,
+    campaign: firstCampaign,
+  });
 
   await goto("/vacancies/?" + new URLSearchParams(secondCampaign));
   await click(page.locator('#vacancies a[href="#apply"]').nth(1));
@@ -276,7 +283,7 @@ async function run(browser) {
   });
   await goals("last page");
   checks(tagCount === pageCount, "Expected exactly one mocked tag request per page");
-  checks(observed.size === 13, "Missing or unexpected goals");
+  checks(observed.size === 14, "Missing or unexpected goals");
   console.log(
     pageCount,
     "pages,",

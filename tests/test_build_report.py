@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 import tempfile
 import unittest
@@ -109,6 +110,194 @@ class BuildReportTests(unittest.TestCase):
         self.assertEqual(len(data["queries"]), 2)
         self.assertEqual(data["queries"][0]["query"], "каркас бнс купить")
         self.assertEqual(data["queries"][0]["date"], "2026-08-04")
+
+    rental_env = {
+        "RENTAL_CAMPAIGN_ID": "888",
+        "RENTAL_LEAD_GOAL_ID": "111",
+        "RENTAL_FILTER_GOAL_ID": "222",
+        "RENTAL_REQUEST_GOAL_ID": "333",
+    }
+
+    def fake_both_campaigns(self, token, params):
+        if report.CAMPAIGN_ID in params["filters"]:
+            return self.fake_metrika_get(token, params)
+        self.assertEqual(params["ids"], report.COUNTER_ID)
+        metrics = params["metrics"].split(",")
+        self.assertLessEqual(len(metrics), 10)
+        if metrics[0].startswith("ym:s:"):
+            self.assertEqual(params["filters"], f"{report.VISIT_ORDER_DIMENSION}=='888'")
+            if metrics[0] == "ym:s:visits":
+                self.assertEqual(metrics[5:], [
+                    "ym:s:goal111reaches", "ym:s:goal584982228reaches",
+                    "ym:s:goal584982462reaches", "ym:s:goal584982463reaches",
+                    "ym:s:goal585122111reaches",
+                ])
+                rows = [
+                    ("2026-08-03", [4, 3, 0, 1, 80, 1, 2, 1, 0, 0]),
+                    ("2026-08-05", [6, 5, 0, 1, 80, 2, 0, 0, 1, 2]),
+                ]
+                totals = [10, 7, 0, 1, 80, 3, 2, 1, 1, 2]
+            else:
+                self.assertEqual(metrics, ["ym:s:goal222reaches", "ym:s:goal333reaches"])
+                # Вторая порция показателей приходит в другом порядке.
+                rows = [("2026-08-05", [3, 4]), ("2026-08-03", [9, 1])]
+                totals = [12, 5]
+            if params.get("dimensions") == report.VISIT_DATE_DIMENSION:
+                return {"data": [
+                    {"dimensions": [{"name": day}], "metrics": values}
+                    for day, values in rows
+                ]}
+            return {"totals": totals}
+
+        self.assertEqual(params["filters"], f"{report.AD_ORDER_DIMENSION}=='888'")
+        self.assertIn(report.AD_ORDER_DIMENSION, params["dimensions"])
+        if report.AD_QUERY_DIMENSION in params["dimensions"]:
+            return {"data": [
+                {"dimensions": [{"id": uid}, {"name": query}, {"name": "техника"}],
+                 "metrics": [5, 300.0]}
+                for uid, query in [
+                    ("888", "аренда экскаватора"),
+                    (report.CAMPAIGN_ID, "каркас бнс купить"),
+                    ("", "неизвестная кампания"),
+                ]
+            ]}
+        if params["date1"] == params["date2"]:
+            clicks = 5 if params["date1"] in ["2026-08-03", "2026-08-05"] else 0
+            return {"totals": [clicks, clicks * 60]}
+        return {"totals": [10, 600]}
+
+    def both_campaigns(self, config):
+        with (
+            mock.patch.dict(os.environ, config, clear=True),
+            mock.patch.object(report, "metrika_get", side_effect=self.fake_both_campaigns),
+        ):
+            return report.collect_reports("token", date(2026, 8, 5))
+
+    def test_bns_and_rental_isolated_in_queries_goals_and_days(self):
+        data = self.both_campaigns(self.rental_env)
+        self.assertEqual(data["rental_status"], "ready")
+        self.assertEqual(data["totals"]["spend"], 500)
+        self.assertEqual(data["totals"]["leads_total"], 2)
+        self.assertEqual(data["daily"][-3]["clicks"], 0)
+        self.assertEqual([q["query"] for q in data["queries"]], ["каркас бнс купить"] * 2)
+        rental = data["rental"]
+        self.assertEqual(rental["meta"]["campaign_id"], 888)
+        for key in ["budget_week", "cpc_cap", "schedule", "geo"]:
+            self.assertIsNone(rental["meta"][key])
+        self.assertEqual(rental["totals"]["spend"], 600)
+        self.assertEqual(rental["totals"]["leads_total"], 3)
+        self.assertEqual(rental["totals"]["contact_actions_total"], 6)
+        self.assertEqual(rental["totals"]["cpl"], 200)
+        self.assertEqual(rental["totals"]["conversion_rate"], 30.0)
+        self.assertEqual(rental["weekly"], {"spend": 600, "clicks": 10})
+        self.assertEqual(rental["metrika"]["users"], 7)
+        self.assertEqual([g["kind"] for g in rental["goals"]],
+                         ["lead"] + ["contact"] * 4 + ["filter", "request"])
+        self.assertEqual([g["count"] for g in rental["goals"]], [3, 2, 1, 1, 2, 12, 5])
+        self.assertEqual(len(rental["daily"]), 30)
+        self.assertEqual([row["date"] for row in rental["daily"]],
+                         [row["date"] for row in data["daily"]])
+        self.assertEqual([row["leads"] for row in rental["daily"][-3:]], [1, 0, 2])
+        self.assertEqual([row["contact_actions"] for row in rental["daily"][-3:]], [3, 0, 3])
+        self.assertEqual([row["goals"]["222"] for row in rental["daily"][-3:]], [9, 0, 3])
+        self.assertEqual([row["goals"]["333"] for row in rental["daily"][-3:]], [1, 0, 4])
+        self.assertNotIn(str(report.PRIMARY_GOAL_ID), rental["daily"][-1]["goals"])
+        self.assertEqual([q["query"] for q in rental["queries"]], ["аренда экскаватора"] * 2)
+        self.assertEqual([q["date"] for q in rental["queries"]], ["2026-08-03", "2026-08-05"])
+
+    def test_optional_goals_and_rental_limits(self):
+        config = {
+            "RENTAL_CAMPAIGN_ID": "888", "RENTAL_LEAD_GOAL_ID": "111",
+            "RENTAL_BUDGET_WEEK": "6200", "RENTAL_CPC_CAP": "81,50",
+        }
+        rental = self.both_campaigns(config)["rental"]
+        self.assertEqual(rental["meta"]["budget_week"], 6200)
+        self.assertEqual(rental["meta"]["cpc_cap"], 81.5)
+        self.assertEqual(len(rental["goals"]), 5)
+        self.assertEqual(len(rental["daily"][-1]["goals"]), 5)
+
+    def test_unconfigured_and_invalid_rental_do_not_affect_bns(self):
+        data = self.both_campaigns({})
+        self.assertNotIn("rental", data)
+        self.assertEqual(data["rental_status"], "unconfigured")
+        for key, value in [
+            ("CAMPAIGN_ID", report.CAMPAIGN_ID), ("CAMPAIGN_ID", "0"),
+            ("CAMPAIGN_ID", "888 OR true"), ("LEAD_GOAL_ID", ""),
+            ("LEAD_GOAL_ID", str(report.PRIMARY_GOAL_ID)),
+            ("LEAD_GOAL_ID", str(report.GOALS[1][0])), ("REQUEST_GOAL_ID", "222"),
+            ("FILTER_GOAL_ID", "111"), ("BUDGET_WEEK", "-1"), ("CPC_CAP", "NaN"),
+        ]:
+            with self.subTest(key=key, value=value):
+                config = {**self.rental_env, "RENTAL_" + key: value}
+                with mock.patch.object(report, "log"):
+                    data = self.both_campaigns(config)
+                self.assertEqual(data["rental_status"], "invalid")
+                self.assertNotIn("rental", data)
+                self.assertEqual(data["totals"]["spend"], 500)
+
+    def test_rental_failure_only_reuses_same_campaign_counter_and_goals(self):
+        old = self.both_campaigns(self.rental_env)
+        old["rental"]["meta"]["updated_at"] = "2026-08-05T07:00:00+03:00"
+        fresh_bns = self.both_campaigns({})
+        fresh_bns["totals"]["spend"] = 123
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            output = Path(tmp_dir) / "data.json"
+            for change, expected in [
+                ({}, "stale"), ({"RENTAL_CAMPAIGN_ID": "889"}, "error"),
+                ({"RENTAL_LEAD_GOAL_ID": "112"}, "error"),
+                ({"RENTAL_FILTER_GOAL_ID": ""}, "error"),
+            ]:
+                with (
+                    self.subTest(change=change),
+                    mock.patch.dict(os.environ, {**self.rental_env, **change}, clear=True),
+                    mock.patch.object(report, "OUT_PATH", str(output)),
+                    mock.patch.object(report, "collect_report", side_effect=[dict(fresh_bns), TimeoutError()]),
+                    mock.patch.object(report, "log"),
+                ):
+                    output.write_text(json.dumps(old), encoding="utf-8")
+                    data = report.collect_reports("token", date(2026, 8, 6))
+                    self.assertEqual(data["totals"]["spend"], 123)
+                    self.assertEqual(data["rental_status"], expected)
+                    if expected == "stale":
+                        self.assertEqual(data["rental"], old["rental"])
+                    else:
+                        self.assertNotIn("rental", data)
+            old["rental"]["meta"]["counter_id"] = 456
+            output.write_text(json.dumps(old), encoding="utf-8")
+            with (
+                mock.patch.dict(os.environ, self.rental_env, clear=True),
+                mock.patch.object(report, "OUT_PATH", str(output)),
+            ):
+                self.assertIsNone(report.previous_rental(report.rental_config()))
+
+    def test_partial_api_response_does_not_replace_a_valid_snapshot(self):
+        def fake_incomplete(token, params):
+            if params["filters"] == f"{report.VISIT_ORDER_DIMENSION}=='888'":
+                return {"totals": [1]}
+            return self.fake_metrika_get(token, params)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            output = Path(tmp_dir) / "data.json"
+            config = {**self.rental_env, "YANDEX_METRIKA_TOKEN": "test"}
+            with (
+                mock.patch.dict(os.environ, config, clear=True),
+                mock.patch.object(report, "OUT_PATH", str(output)),
+                mock.patch.object(report, "metrika_get", side_effect=fake_incomplete),
+                mock.patch.object(report, "log"),
+            ):
+                self.assertEqual(report.main(), 0)
+                data = json.loads(output.read_text(encoding="utf-8"))
+                self.assertNotIn("rental", data)
+                self.assertEqual(data["rental_status"], "error")
+                self.assertEqual(data["meta"]["campaign_id"], int(report.CAMPAIGN_ID))
+
+                # При сбое БНС исходный файл остаётся целиком, включая аренду.
+                previous = self.both_campaigns(self.rental_env)
+                output.write_text(json.dumps(previous), encoding="utf-8")
+                with mock.patch.object(report, "metrika_get", return_value={"totals": [1]}):
+                    self.assertEqual(report.main(), 1)
+                self.assertEqual(json.loads(output.read_text(encoding="utf-8")), previous)
 
     def test_missing_token_keeps_existing_report_untouched(self):
         with tempfile.TemporaryDirectory() as tmp_dir:

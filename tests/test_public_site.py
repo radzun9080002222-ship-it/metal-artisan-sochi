@@ -91,6 +91,16 @@ class PublicSiteTests(unittest.TestCase):
         for file in ("report/index.html", "report/data.json", "robots.txt"):
             self.assertTrue((BUILD / file).is_file())
 
+    def test_ad_report_assets_and_login(self):
+        page = Page("/report/")
+        for name in ("gate", "pin", "app"):
+            self.assertIn(name, page.ids)
+        self.assertIn("noindex", page.html)
+        self.assertNotIn("demoReport", page.html)
+        for file in ("report.css", "dashboard.js", "stats.js", "data.json"):
+            self.assertTrue((BUILD / "report" / file).is_file())
+        self.assertNotIn("/report/", self.pages)
+
     def test_contact_channels(self):
         for path, page in self.pages.items():
             if path == "/privacy/":

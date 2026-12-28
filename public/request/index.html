@@ -585,7 +585,10 @@
               clearTimeout(timer);
             }
             try {
-              window.parent.__karkasFormGoal?.("lead_submit_success", { source, page, service });
+              window.parent.__karkasFormGoal?.(
+                rent ? "rental_lead_submit_success" : "lead_submit_success",
+                { source, page, service },
+              );
             } catch {}
           } else {
             success.querySelector("h2").textContent = "Форма заполнена верно";

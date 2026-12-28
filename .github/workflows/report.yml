@@ -41,6 +41,14 @@ jobs:
       - name: Собрать data.json
         env:
           YANDEX_METRIKA_TOKEN: ${{ secrets.YANDEX_METRIKA_TOKEN }}
+          # Для отдельного отчёта нужны кампания аренды и цель rental_lead_submit_success.
+          RENTAL_CAMPAIGN_ID: ${{ vars.RENTAL_CAMPAIGN_ID }}
+          RENTAL_LEAD_GOAL_ID: ${{ vars.RENTAL_LEAD_GOAL_ID }}
+          # Дополнительные цели rental_filter и rental_request_click и лимиты в рублях.
+          RENTAL_FILTER_GOAL_ID: ${{ vars.RENTAL_FILTER_GOAL_ID }}
+          RENTAL_REQUEST_GOAL_ID: ${{ vars.RENTAL_REQUEST_GOAL_ID }}
+          RENTAL_BUDGET_WEEK: ${{ vars.RENTAL_BUDGET_WEEK }}
+          RENTAL_CPC_CAP: ${{ vars.RENTAL_CPC_CAP }}
         run: python scripts/build_report.py
 
       - name: Закоммитить, если данные изменились
@@ -66,6 +74,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
+
+      - name: Проверить расчёты отчёта
+        run: node --test tests/report-stats.test.mjs
 
       - name: Install dependencies
         run: npm ci
