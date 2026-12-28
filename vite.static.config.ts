@@ -6,6 +6,11 @@ import tsConfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
   base: "/",
+  build: {
+    rollupOptions: {
+      input: { index: "index.html", "form-entry": "src/form-entry.ts" },
+    },
+  },
   plugins: [react(), tailwindcss(), tsConfigPaths()],
   resolve: {
     alias: {

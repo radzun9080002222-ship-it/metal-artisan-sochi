@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowDownRight, ChevronDown, Clock3, MapPin, Phone } from "lucide-react";
-import { Layout, FormFrame } from "@/components/site/shell";
+import { Layout, Film, FormFrame } from "@/components/site/shell";
 import { InsideHero, Faq } from "@/components/site/sections";
+import { phone, tel } from "@/lib/channels";
 import { reachGoal } from "@/lib/analytics";
 
 export const Route = createFileRoute("/vacancies")({
@@ -29,9 +30,6 @@ export const Route = createFileRoute("/vacancies")({
   }),
   component: VacanciesPage,
 });
-
-const PHONE_DISPLAY = "+7 (918) 003-93-74";
-const PHONE_HREF = "tel:+79180039374";
 
 type Vacancy = {
   slug: string;
@@ -210,12 +208,25 @@ function VacanciesPage() {
         </div>
       </section>
 
-      <section id="workplace" className="band bg-[#f2f4f5]">
+      <section id="workplace" className="connection">
+        <div className="wrap">
+          <div>
+            <p className="kicker">Производственная площадка</p>
+            <h2>Работа в Адлере, на Гастелло</h2>
+            <p>
+              Все три вакансии открыты в одном цехе. Здесь режут и сваривают металл, собирают
+              каркасы и готовят конструкции к отгрузке.
+            </p>
+          </div>
+          <Film />
+        </div>
+      </section>
+      <section id="steps" className="band bg-surface">
         <div className="wrap">
           <div className="grid items-start gap-8 lg:grid-cols-[0.86fr_1.14fr] lg:gap-16">
             <div>
               <p className="kicker">Работа в «Каркас Инвест»</p>
-              <h2 id="steps">Как откликнуться</h2>
+              <h2>Как откликнуться</h2>
               <ol className="grid gap-4 py-6">
                 {steps.map(([title, text], index) => (
                   <li className="flex items-start gap-4" key={title}>
@@ -229,13 +240,13 @@ function VacanciesPage() {
                   </li>
                 ))}
               </ol>
-              <div className="grid gap-2 border-t border-[#d7dce0] pt-5">
+              <div id="contacts" className="grid gap-2 border-t border-[#d7dce0] pt-5">
                 <p className="flex items-center gap-2 text-sm">
                   <MapPin className="shrink-0" size={18} />
                   Сочи, Адлерский район, ул. Гастелло
                 </p>
                 <a
-                  href={PHONE_HREF}
+                  href={tel}
                   onClick={() =>
                     reachGoal("vacancy_phone_click", {
                       source: "vacancy_apply",
@@ -244,7 +255,7 @@ function VacanciesPage() {
                   }
                   className="more"
                 >
-                  <Phone size={17} /> {PHONE_DISPLAY}
+                  <Phone size={17} /> {phone}
                 </a>
               </div>
             </div>

@@ -128,7 +128,11 @@ export function PriceTable({
   );
 }
 
-export function LeadSection(props: {
+export function LeadSection({
+  priceAnchor,
+  ...props
+}: {
+  priceAnchor?: boolean;
   page: string;
   service: string;
   title: ReactNode;
@@ -137,7 +141,9 @@ export function LeadSection(props: {
   return (
     <>
       <RentalLink />
-      <Contact {...props} />
+      <div id={priceAnchor ? "ceny" : undefined}>
+        <Contact {...props} />
+      </div>
     </>
   );
 }

@@ -197,6 +197,7 @@ function SvarochnyeRabotyPage() {
       <Faq items={faq} />
 
       <LeadSection
+        priceAnchor={!SHOW_PRICES}
         page={PAGE}
         service="Сварные изделия для дома"
         title={

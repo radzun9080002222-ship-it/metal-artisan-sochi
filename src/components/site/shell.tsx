@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import {
   Menu,
+  MessageCircle,
   X,
   Phone,
   ArrowUpRight,
@@ -12,10 +13,10 @@ import {
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { reachGoal } from "@/lib/analytics";
+import { phone, tel, maxLink, channels } from "@/lib/channels";
 import { Brand } from "./identity";
+import { TelegramIcon, WhatsAppIcon } from "./messenger-icons";
 
-const phone = "+7 (918) 003-93-74";
-const tel = "tel:+79180039374";
 const services = [
   ["Каркасы БНС", "/karkasy-bns/"],
   ["Металлоконструкции", "/metallokonstruktsii/"],
@@ -29,11 +30,7 @@ const nav = [
   ["Вакансии", "/vacancies/"],
   ["Контакты", "#contacts"],
 ];
-const channels = [
-  ["MAX", "https://max.ru/u/f9LHodD0cOJK0qdYGJB_46xaAZlQdCOdNiRJg_lZc1FR4yIeVWP1XpMILJ4"],
-  ["Telegram", "https://t.me/+79180039374"],
-  ["WhatsApp", "https://wa.me/79180039374"],
-];
+const channelIcons = { MAX: MessageCircle, WhatsApp: WhatsAppIcon, Telegram: TelegramIcon };
 
 export function FormFrame({ src, title }: { src: string; title: string }) {
   const ref = useRef<HTMLIFrameElement>(null);
@@ -155,7 +152,7 @@ export function Film({ className = "movie-link" }: { className?: string }) {
   );
 }
 
-function Header() {
+function Header({ page }: { page?: string }) {
   const [menu, setMenu] = useState<"services" | "mobile" | null>(null);
   const head = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -231,6 +228,7 @@ function Header() {
         <nav aria-label="Мобильное меню" className="mobile-nav">
           {[...services, ...nav].map(link)}
           <a href={tel}>{phone}</a>
+          <Messengers page={page} />
           <Order service="Обратный звонок">Заказать звонок</Order>
         </nav>
       )}
@@ -238,29 +236,69 @@ function Header() {
   );
 }
 
-export function Messengers({ page }: { page?: string }) {
+function trackMessenger(page: string | undefined, channel: string) {
+  if (page) reachGoal("b2c_messenger_click", { page, channel: channel.toLowerCase() });
+}
+
+function QuickContact({ page }: { page?: string }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      if (ref.current) ref.current.hidden = visible.size > 0;
+    });
+    document
+      .querySelectorAll("footer, #apply, .contact .messengers")
+      .forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <nav ref={ref} className="quick-contact" aria-label="Быстрая связь">
+      <a
+        href={maxLink}
+        target="_blank"
+        rel="noreferrer"
+        onClick={() => trackMessenger(page, "max")}
+      >
+        <MessageCircle size={16} aria-hidden /> MAX
+      </a>
+      <a href={tel}>
+        <Phone size={16} aria-hidden /> Позвонить
+      </a>
+    </nav>
+  );
+}
+
+function Messengers({ page }: { page?: string }) {
   return (
     <div className="messengers">
-      {channels.map(([name, url]) => (
-        <a
-          href={url}
-          key={name}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() =>
-            page && reachGoal("b2c_messenger_click", { page, channel: name.toLowerCase() })
-          }
-        >
-          {name} <ArrowUpRight size={15} />
-        </a>
-      ))}
+      {channels.map(([name, url]) => {
+        const Icon = channelIcons[name];
+        return (
+          <a
+            href={url}
+            key={name}
+            target="_blank"
+            rel="noreferrer"
+            data-channel={name.toLowerCase()}
+            onClick={() => trackMessenger(page, name)}
+          >
+            <Icon aria-hidden /> {name}
+          </a>
+        );
+      })}
     </div>
   );
 }
 
 function Footer({ page }: { page?: string }) {
   return (
-    <footer id="contacts">
+    <footer>
       <div className="wrap">
         <div className="footer-main">
           <div>
@@ -318,9 +356,10 @@ export function Layout({ children, page }: { children: ReactNode; page?: string 
       <a className="skip" href="#content">
         К содержанию
       </a>
-      <Header />
+      <Header page={page} />
       <main id="content">{children}</main>
       <Footer page={page} />
+      <QuickContact page={page} />
     </div>
   );
 }
@@ -339,8 +378,8 @@ export function Contact({
   lead?: string;
 }) {
   return (
-    <section className="contact band" id="zayavka">
-      <div className="wrap contact-inner">
+    <section className="contact band" id="contacts">
+      <div className="wrap contact-inner" id="zayavka">
         <div>
           <p className="kicker">Связаться с нами</p>
           <h2>{title || (rent ? "Нужна помощь с выбором?" : "Обсудим ваш проект")}</h2>
@@ -348,8 +387,9 @@ export function Contact({
             {lead ||
               (rent
                 ? "Расскажите о площадке или грузе. Подберём технику и уточним условия подачи."
-                : "Прикрепите чертёж или опишите задачу. Уточним детали, рассчитаем стоимость и согласуем сроки.")}
+                : "Приложите к заявке чертёж, эскиз или фото с размерами. Можно отправить их в мессенджере. Укажите количество изделий, город и срок поставки.")}
           </p>
+          <Messengers page={page} />
         </div>
         <div>
           <Order rent={rent} page={page} place="contact" service={service}>

@@ -194,6 +194,7 @@ function MetalloobrabotkaPage() {
       <Faq items={faq} />
 
       <LeadSection
+        priceAnchor={!SHOW_PRICES}
         page={PAGE}
         service="Металлообработка"
         title={

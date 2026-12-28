@@ -180,7 +180,7 @@ function Hero() {
         </div>
       </section>
       <nav id="services" aria-label="Направления работы" className="direction-bar">
-        <div className="wrap directions">
+        <div className="wrap directions" id="works">
           {directions.map((d) => (
             <a href={d.href} key={d.href}>
               <Profile type={d.type} />
@@ -260,23 +260,27 @@ function Index() {
               объектов и частных домов. В нашем цехе на улице Гастелло можно заказать партию свайных
               каркасов или одну деталь по эскизу.
             </p>
-            <ul id="quality">
-              {[
-                "Режем, гнём и свариваем металл по чертежам",
-                "Проверяем размеры изделий и качество швов",
-                "Организуем доставку и монтаж на объекте",
-              ].map((t) => (
-                <li key={t}>
-                  <Check size={19} />
-                  {t}
-                </li>
-              ))}
-            </ul>
+            <div id="standard">
+              <ul id="quality">
+                {[
+                  "Режем, гнём и свариваем металл по чертежам",
+                  "Проверяем размеры изделий и качество швов",
+                  "Организуем доставку и монтаж на объекте",
+                ].map((t) => (
+                  <li key={t}>
+                    <Check size={19} />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
             <More href="/metalloobrabotka/">Услуги металлообработки</More>
           </div>
         </div>
       </section>
-      <Gallery items={gallery} />
+      <div id="projects">
+        <Gallery items={gallery} />
+      </div>
       <Steps
         items={[
           {
@@ -321,7 +325,9 @@ function Index() {
           },
         ]}
       />
-      <Contact />
+      <div id="request">
+        <Contact />
+      </div>
     </Layout>
   );
 }

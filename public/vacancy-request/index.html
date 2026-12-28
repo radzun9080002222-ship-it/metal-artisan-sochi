@@ -139,6 +139,17 @@
         color: var(--error);
         font-size: 14px;
       }
+      .error span {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 16px;
+      }
+      .error span a {
+        display: inline-flex;
+        align-items: center;
+        font-weight: 700;
+        min-height: 44px;
+      }
       .error:empty {
         display: none;
       }
@@ -292,14 +303,12 @@
 
         function addAttribution(payload) {
           let pageURL = new URL(location.href);
+          let attribution;
           try {
             pageURL = new URL(window.parent.location.href);
+            attribution = window.parent.__karkasAttribution;
           } catch {}
           payload.set("page_url", pageURL.href);
-          let saved = {};
-          try {
-            saved = JSON.parse(sessionStorage.getItem("lead_attribution") || "{}");
-          } catch {}
           for (const key of [
             "utm_source",
             "utm_medium",
@@ -308,7 +317,7 @@
             "utm_term",
             "yclid",
           ]) {
-            const value = pageURL.searchParams.get(key) || params.get(key) || saved?.[key];
+            const value = pageURL.searchParams.get(key) || params.get(key) || attribution?.[key];
             if (typeof value === "string" && value) payload.set(key, value);
           }
         }
@@ -406,6 +415,7 @@
               phone.href = "tel:+79180039374";
               phone.textContent = "+7 (918) 003-93-74";
               error.append(" Можно позвонить по номеру ", phone, ".");
+              error.dispatchEvent(new Event("delivery-error"));
               button.disabled = false;
               button.textContent = buttonText;
               resize();

@@ -72,6 +72,38 @@ class PublicSiteTests(unittest.TestCase):
                     self.assertIn("/arenda-spetstehniki/", page.links)
                     self.assertIn("/karkasy-bns/", page.links)
 
+    def test_legacy_destinations(self):
+        sections = {
+            "/": "top services clients workflow quality gallery about faq contacts works standard projects request",
+            "/vacancies/": "vacancies workplace steps apply crane-rigger electrician welder",
+            "/chastnym/": "zayavka",
+            "/metalloobrabotka/": "zayavka ceny",
+            "/svarochnye-raboty/": "zayavka ceny",
+        }
+        for path, names in sections.items():
+            with self.subTest(path=path):
+                self.assertTrue(set(names.split()) <= set(self.pages[path].ids))
+        for path in ["request", "vacancy-request"]:
+            page = Page(path)
+            scripts = [url for url in page.assets if "form-entry-" in url]
+            self.assertEqual(len(scripts), 1)
+            self.assertTrue((BUILD / scripts[0].lstrip("/")).is_file())
+        for file in ("report/index.html", "report/data.json", "robots.txt"):
+            self.assertTrue((BUILD / file).is_file())
+
+    def test_contact_channels(self):
+        for path, page in self.pages.items():
+            if path == "/privacy/":
+                continue
+            with self.subTest(path=path):
+                self.assertIn("contacts", page.ids)
+                self.assertEqual(page.html.count('class="quick-contact"'), 1)
+                self.assertIn("tel:+79180039374", page.links)
+                self.assertIn("https://wa.me/79180039374", page.links)
+                self.assertIn("https://t.me/+79180039374", page.links)
+                self.assertTrue(any(link.startswith("https://max.ru/u/") for link in page.links))
+                self.assertFalse(any("mc.yandex.ru" in url for url in page.assets))
+
     def test_catalogue(self):
         page = self.pages["/arenda-spetstehniki/"]
         self.assertEqual(page.html.count('class="machine"'), 6)

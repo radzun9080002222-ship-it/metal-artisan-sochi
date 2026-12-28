@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -177,4 +177,17 @@ for (const [pathname, config] of Object.entries(routes)) {
   const directory = path.join(outputDir, pathname);
   await mkdir(directory, { recursive: true });
   await writeFile(path.join(directory, "index.html"), html);
+}
+
+// Подключаем тот же счётчик к статическим формам. Загрузка аналитики не блокирует форму.
+const assets = await readdir(path.join(outputDir, "assets"));
+const tracking = assets.find((name) => /^form-entry-[\w-]+\.js$/.test(name));
+if (!tracking) throw new Error("Сборка аналитики форм отсутствует");
+for (const form of ["request", "vacancy-request"]) {
+  const file = path.join(outputDir, form, "index.html");
+  const html = await readFile(file, "utf8");
+  await writeFile(
+    file,
+    html.replace("</head>", `<script type="module" src="/assets/${tracking}"></script></head>`),
+  );
 }
