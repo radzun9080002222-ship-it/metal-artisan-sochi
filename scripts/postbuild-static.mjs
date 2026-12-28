@@ -1,265 +1,180 @@
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import { runnerImport } from "vite";
 
-const outputDir = path.resolve("dist");
-
-// Строки из index.html, которые подменяются для каждого маршрута.
-// Статическая сборка не выполняет SSR, поэтому мета-теги подставляются здесь —
-// иначе поисковик увидит на всех страницах мета главной.
-const BASE = {
-  title: "Изготовление металлоконструкций и каркасов БНС — Каркас Инвест",
-  description:
-    "Изготовление металлоконструкций и арматурных каркасов БНС в Сочи. Производство, сварка и монтаж по чертежам заказчика, поставка по России и СНГ.",
-  canonical: '<link rel="canonical" href="https://karkas-invest.ru/" />',
-  ogTitle: "Каркас Инвест — изготовление металлоконструкций и каркасов БНС",
-  ogDescription:
-    "Собственное производство в Сочи: каркасы БНС, закладные детали и металлоконструкции по чертежам. Работаем по России и СНГ.",
-  ogUrl: '<meta property="og:url" content="https://karkas-invest.ru/" />',
-  ogImage: "https://karkas-invest.ru/og-image.png",
-  ogImageWidth: '<meta property="og:image:width" content="1200" />',
-  ogImageHeight: '<meta property="og:image:height" content="630" />',
-  ogImageAlt: "Каркас Инвест — производство металлоконструкций",
-  twitterTitle: "Каркас Инвест — металлоконструкции и каркасы БНС",
-  twitterDescription: "Производство металлоконструкций в Сочи с поставкой по России и СНГ.",
-};
-
-const ORGANIZATION = {
-  "@type": "Organization",
-  name: "ООО «Каркас Инвест»",
-  url: "https://karkas-invest.ru/",
-  telephone: "+7-918-003-93-74",
-  address: {
-    "@type": "PostalAddress",
-    addressCountry: "RU",
-    addressRegion: "Краснодарский край",
-    addressLocality: "Сочи",
-    streetAddress: "ул. Гастелло",
-  },
-};
-
-function serviceLd({ name, description, url, serviceType }) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name,
-    description,
-    url,
-    serviceType,
-    provider: ORGANIZATION,
-    areaServed: [
-      { "@type": "City", name: "Сочи" },
-      { "@type": "AdministrativeArea", name: "Адлерский район" },
-    ],
-    audience: { "@type": "Audience", audienceType: "Частные лица" },
-  };
+const outputDir = path.resolve(process.argv[2] ?? "dist");
+const origin = "https://karkas-invest.ru";
+const template = await readFile(path.join(outputDir, "index.html"), "utf8");
+const sitemap = await readFile(path.join(outputDir, "sitemap.xml"), "utf8");
+const pageHead = /<!-- page:start -->[\s\S]*?<!-- page:end -->/;
+const root = '<div id="root"></div>';
+if (!pageHead.test(template) || !template.includes(root)) {
+  throw new Error("В шаблоне Pages отсутствует блок page:start…page:end или пустой #root");
 }
 
-function faqLd(items) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: items.map(([question, answer]) => ({
-      "@type": "Question",
-      name: question,
-      acceptedAnswer: { "@type": "Answer", text: answer },
-    })),
-  };
-}
+const sochi = [{ "@type": "City", name: "Сочи" }];
+const delivery = [{ "@type": "Country", name: "Россия" }, "СНГ"];
+const contractors = "Строительные организации и подрядчики";
+const allCustomers = "Организации и частные заказчики";
 
 const routes = {
-  vacancies: {
-    title: "Вакансии на производстве в Адлере — Каркас Инвест",
-    description:
-      "Работа на производстве металлоконструкций в Адлере на ул. Гастелло. Вакансии крановщика-стропальщика, электрика и сварщика.",
-    canonical: "https://karkas-invest.ru/vacancies/",
-    ogTitle: "Работа на производстве в Адлере — Каркас Инвест",
-    ogDescription:
-      "Открытые вакансии на производстве металлоконструкций: крановщик-стропальщик, электрик и сварщик.",
-    ogImage: "https://karkas-invest.ru/assets/vacancy-crane-rigger.webp",
-    ogImageWidth: "1536",
-    ogImageHeight: "1024",
-    ogImageAlt: "Крановщик-стропальщик на производстве Каркас Инвест",
-    twitterTitle: "Вакансии на производстве — Каркас Инвест",
-    twitterDescription: "Работа крановщиком-стропальщиком, электриком и сварщиком в Адлере.",
+  "/": {}, // У главной собственные метаданные и preload изображения в index.html.
+  "/karkasy-bns/": {
+    image: ["/assets/karkas-yard.webp", 1280, 1280, "Готовые каркасы буронабивных свай"],
+    service: "Изготовление арматурных каркасов для буронабивных свай",
+    audience: contractors,
+    area: delivery,
   },
-
-  chastnym: {
-    title: "Изделия из металла на заказ для частных лиц в Сочи — Каркас Инвест",
-    description:
-      "Свой цех в Адлере на ул. Гастелло: навесы, ворота, ограждения, лестницы, хомуты, кольца для свай и гибка металла. Расчёт по вашим размерам, работаем с частными заказчиками.",
-    canonical: "https://karkas-invest.ru/chastnym/",
-    ogTitle: "Металл для дома и участка в Сочи — Каркас Инвест",
-    ogDescription:
-      "Навесы, ворота, ограждения, лестницы и мелкая металлообработка. Собственное производство в Адлере, расчёт по вашим размерам.",
-    ogImageAlt: "Изделия из металла на заказ для частных лиц в Сочи",
-    twitterTitle: "Металл для дома и участка — Каркас Инвест",
-    twitterDescription: "Навесы, ворота, ограждения и мелкая металлообработка в Сочи и Адлере.",
-    jsonLd: [
-      serviceLd({
-        name: "Изделия из металла на заказ для частных лиц",
-        description:
-          "Навесы, ворота, ограждения, перила, лестницы, козырьки, мангальные зоны, хомуты, кольца для свай и гибка металла для частных заказчиков в Сочи и Адлере.",
-        url: "https://karkas-invest.ru/chastnym/",
-        serviceType: "Изготовление металлоизделий на заказ",
-      }),
-      faqLd([
-        [
-          "Работаете с частными лицами или только с организациями?",
-          "И с теми, и с другими. Стоимость, порядок оплаты и документы согласуем перед началом работ.",
-        ],
-        [
-          "Нужен ли чертёж?",
-          "Нет. Достаточно фотографии места, размеров и эскиза от руки. Если размеров нет, обсудим возможность замера.",
-        ],
-        [
-          "Выезжаете на замер?",
-          "Возможность и стоимость выезда по Сочи и Адлеру согласуем при обращении. Для навесов и ворот нужны точные размеры.",
-        ],
-        [
-          "Можно ли забрать самому?",
-          "Да. Производство в Адлере на ул. Гастелло, забрать можно в рабочее время.",
-        ],
-      ]),
-    ],
+  "/metallokonstruktsii/": {
+    image: ["/assets/karkas-production.webp", 1013, 760, "Производственная площадка в Адлере"],
+    service: "Изготовление и монтаж металлоконструкций",
+    audience: contractors,
+    area: delivery,
   },
-
-  metalloobrabotka: {
-    title: "Металлообработка в Сочи: хомуты, кольца для свай, гибка — Каркас Инвест",
-    description:
-      "Хомуты, кольца для каркасов свай, арматурные каркасы БНС, закладные детали, гибка арматуры и трубы, резка листа. Свой цех в Адлере на ул. Гастелло, расчёт по вашим размерам.",
-    canonical: "https://karkas-invest.ru/metalloobrabotka/",
-    ogTitle: "Металлообработка в Сочи — хомуты, кольца, гибка, закладные",
-    ogDescription:
-      "Мелкие металлоизделия и обработка металла в Адлере: от одной штуки, расчёт по вашим размерам.",
-    ogImageAlt: "Металлообработка и изготовление металлоизделий в Адлере",
-    twitterTitle: "Металлообработка в Сочи — Каркас Инвест",
-    twitterDescription: "Хомуты, кольца для свай, гибка, резка и закладные детали от одной штуки.",
-    jsonLd: [
-      serviceLd({
-        name: "Металлообработка и изготовление металлоизделий",
-        description:
-          "Хомуты, кольца для каркасов свай, арматурные каркасы БНС, закладные детали, гибка арматуры и профильной трубы, плазменная резка листа, сварочные работы по эскизу.",
-        url: "https://karkas-invest.ru/metalloobrabotka/",
-        serviceType: "Металлообработка",
-      }),
-      faqLd([
-        ["Сколько штук минимум?", "Делаем и от одной штуки. Разовые заказы берём."],
-        [
-          "Нужен ли чертёж?",
-          "Нет, достаточно размеров и эскиза от руки. Файл раскроя тоже возьмём в работу.",
-        ],
-        [
-          "Как быстро готово?",
-          "Срок зависит от изделия, количества и загрузки цеха. Согласуем его при расчёте.",
-        ],
-        [
-          "Как оплатить?",
-          "Способ и порядок оплаты согласуем при оформлении заказа. Организациям выставим счёт.",
-        ],
-      ]),
-    ],
+  "/arenda-spetstehniki/": {
+    image: ["/assets/excavator-hero.webp", 1961, 802, "Аренда спецтехники в Сочи"],
+    service: "Аренда спецтехники и грузового транспорта",
+    audience: allCustomers,
+    area: sochi,
   },
-
-  "svarochnye-raboty": {
-    title: "Навесы, ворота, ограждения и лестницы на заказ в Сочи — Каркас Инвест",
-    description:
-      "Изготовление и монтаж навесов, ворот, калиток, ограждений, перил, лестниц, козырьков и мангальных зон в Сочи и Адлере. Свой цех, выезд на замер, расчёт по вашим размерам.",
-    canonical: "https://karkas-invest.ru/svarochnye-raboty/",
-    ogTitle: "Навесы, ворота и ограждения на заказ в Сочи — Каркас Инвест",
-    ogDescription:
-      "Сварные изделия для дома и участка с монтажом: навесы, ворота, перила, лестницы. Производство в Адлере.",
-    ogImageAlt: "Навесы, ворота и ограждения на заказ в Сочи",
-    twitterTitle: "Навесы, ворота и ограждения — Каркас Инвест",
-    twitterDescription: "Сварные изделия для дома и участка с монтажом в Сочи и Адлере.",
-    jsonLd: [
-      serviceLd({
-        name: "Изготовление и монтаж сварных металлоизделий",
-        description:
-          "Навесы для машины, козырьки, откатные и распашные ворота, калитки, ограждения и заборы, перила, лестницы на косоуре, решётки на окна, мангальные зоны.",
-        url: "https://karkas-invest.ru/svarochnye-raboty/",
-        serviceType: "Сварочные работы и изготовление металлоконструкций",
-      }),
-      faqLd([
-        [
-          "Выезжаете на замер?",
-          "Возможность и стоимость выезда по Сочи и Адлеру согласуем при обращении. Для навесов, ворот и лестниц нужны точные размеры.",
-        ],
-        [
-          "Можно заказать монтаж?",
-          "Возможность, состав и стоимость монтажных работ согласуем при расчёте заказа.",
-        ],
-        [
-          "Можно по своему эскизу или по фото?",
-          "Да. Повторим понравившееся изделие и скажем, во что это обойдётся.",
-        ],
-        [
-          "Работаете с частными лицами?",
-          "Да. Стоимость, порядок оплаты и документы согласуем перед началом работ.",
-        ],
-      ]),
-    ],
+  "/chastnym/": {
+    service: "Изготовление металлоизделий на заказ",
+    audience: "Частные лица",
+    area: sochi,
+  },
+  "/metalloobrabotka/": {
+    service: "Металлообработка и изготовление металлоизделий",
+    audience: allCustomers,
+    area: sochi,
+  },
+  "/svarochnye-raboty/": {
+    service: "Изготовление и монтаж сварных металлоизделий",
+    audience: allCustomers,
+    area: sochi,
+  },
+  "/vacancies/": {
+    image: ["/assets/vacancy-crane-rigger.webp", 1536, 1024, "Крановщик-стропальщик в цехе"],
   },
 };
 
-function buildReplacements(route) {
-  const pairs = [
-    [BASE.title, route.title],
-    [BASE.description, route.description],
-    [BASE.canonical, `<link rel="canonical" href="${route.canonical}" />`],
-    [BASE.ogTitle, route.ogTitle],
-    [BASE.ogDescription, route.ogDescription],
-    [BASE.ogUrl, `<meta property="og:url" content="${route.canonical}" />`],
-    [BASE.ogImageAlt, route.ogImageAlt],
-    [BASE.twitterTitle, route.twitterTitle],
-    [BASE.twitterDescription, route.twitterDescription],
+function metadata(url, { title, description, ogTitle, ogDescription, image }) {
+  const [src, width, height, alt] = image ?? ["/og-image.png", 1200, 630, "Каркас Инвест"];
+  const tags = [
+    createElement("title", null, title),
+    createElement("link", { rel: "canonical", href: url }),
+    createElement("meta", { name: "description", content: description }),
+    createElement("meta", { property: "og:url", content: url }),
+    createElement("meta", { property: "og:title", content: ogTitle ?? title }),
+    createElement("meta", { property: "og:description", content: ogDescription ?? description }),
+    createElement("meta", { property: "og:image", content: origin + src }),
+    createElement("meta", { property: "og:image:width", content: width }),
+    createElement("meta", { property: "og:image:height", content: height }),
+    createElement("meta", { property: "og:image:alt", content: alt }),
+    createElement("meta", { name: "twitter:title", content: title }),
+    createElement("meta", { name: "twitter:description", content: description }),
+    createElement("meta", { name: "twitter:image", content: origin + src }),
   ];
-
-  if (route.ogImage) {
-    pairs.push([BASE.ogImage, route.ogImage]);
-  }
-  if (route.ogImageWidth) {
-    pairs.push([
-      BASE.ogImageWidth,
-      `<meta property="og:image:width" content="${route.ogImageWidth}" />`,
-    ]);
-  }
-  if (route.ogImageHeight) {
-    pairs.push([
-      BASE.ogImageHeight,
-      `<meta property="og:image:height" content="${route.ogImageHeight}" />`,
-    ]);
-  }
-
-  return pairs;
+  return tags.map((tag) => renderToStaticMarkup(tag)).join("\n    ");
 }
 
-function renderJsonLd(blocks) {
-  return blocks
-    .map(
-      (block) =>
-        `<script type="application/ld+json">${JSON.stringify(block).replaceAll("<", "\\u003c")}</script>`,
-    )
-    .join("");
+function jsonLd(data) {
+  const json = JSON.stringify({ "@context": "https://schema.org", ...data }).replaceAll(
+    "<",
+    "\\u003c",
+  );
+  return `<script type="application/ld+json">${json}</script>`;
 }
 
-for (const [slug, route] of Object.entries(routes)) {
-  const routeDir = path.join(outputDir, slug);
-  const routeFile = path.join(routeDir, "index.html");
-  await mkdir(routeDir, { recursive: true });
-  await copyFile(path.join(outputDir, "index.html"), routeFile);
+function serviceLd(url, { service, description, area, audience }) {
+  if (!service) return "";
+  return jsonLd({
+    "@type": "Service",
+    name: service,
+    serviceType: service,
+    description,
+    url,
+    provider: { "@id": origin + "/#organization" },
+    areaServed: area,
+    audience: { "@type": "Audience", audienceType: audience },
+  });
+}
 
-  let html = await readFile(routeFile, "utf8");
+// Вопросы и ответы берём из статической разметки Faq, чтобы не хранить копии текста.
+function faqLd(html) {
+  const section = html.match(/<section\b[^>]* id="faq"[^>]*>(.*?)<\/section>/s);
+  if (!section) return "";
+  const pairs = section[1].matchAll(
+    /<details\b[^>]*>\s*<summary\b[^>]*>([^<]+)(?:<svg\b.*?<\/svg>)?<\/summary>\s*<p\b[^>]*>([^<]+)<\/p>\s*<\/details>/gs,
+  );
+  const text = (value) =>
+    value
+      .trim()
+      .replaceAll("&quot;", '"')
+      .replaceAll("&#x27;", "'")
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">")
+      .replaceAll("&amp;", "&");
+  const mainEntity = Array.from(pairs, ([, question, answer]) => ({
+    "@type": "Question",
+    name: text(question),
+    acceptedAnswer: { "@type": "Answer", text: text(answer) },
+  }));
+  return mainEntity.length ? jsonLd({ "@type": "FAQPage", mainEntity }) : "";
+}
 
-  for (const [from, to] of buildReplacements(route)) {
-    if (!html.includes(from)) {
-      throw new Error(`postbuild: строка не найдена в index.html для /${slug}/: ${from}`);
-    }
-    html = html.replaceAll(from, to);
+// Vite загружает тот же граф TSX, что и клиент, без запуска сервера или записи SSR-бандла.
+const {
+  module: { getRouter },
+} = await runnerImport(path.resolve("src/router.tsx"), {
+  resolve: { alias: { "@": path.resolve("src") } },
+});
+
+async function prerender(pathname) {
+  const router = getRouter();
+  router.routeTree.update({ shellComponent: undefined });
+  router.update({
+    history: createMemoryHistory({ initialEntries: [pathname] }),
+    trailingSlash: "always",
+    scrollRestoration: false,
+  });
+  await router.load();
+  const leaf = router.state.matches.at(-1);
+  if (router.state.statusCode !== 200 || leaf?.pathname !== (pathname.slice(0, -1) || "/")) {
+    throw new Error(`Не удалось загрузить маршрут ${pathname}`);
   }
-
-  if (route.jsonLd?.length) {
-    html = html.replace("</head>", `${renderJsonLd(route.jsonLd)}</head>`);
+  const html = renderToStaticMarkup(createElement(RouterProvider, { router }));
+  if (!html.includes("<h1") || /<(?:html|head|body)\b/i.test(html)) {
+    throw new Error(`Некорректный HTML маршрута ${pathname}`);
   }
+  const meta = leaf.meta ?? [];
+  const title = meta.find((tag) => tag.title)?.title;
+  const description = meta.find((tag) => tag.name === "description")?.content;
+  if (pathname !== "/" && (!title || !description)) {
+    throw new Error(`У маршрута ${pathname} отсутствует title или description`);
+  }
+  return {
+    // React 19 добавляет preload для картинок. Приоритетные ресурсы уже указаны в <head>.
+    body: html.replace(/^(?:<link rel="preload" as="image" [^>]+>)+/, ""),
+    title,
+    description,
+    ogTitle: meta.find((tag) => tag.property === "og:title")?.content,
+    ogDescription: meta.find((tag) => tag.property === "og:description")?.content,
+  };
+}
 
-  await writeFile(routeFile, html);
+for (const [pathname, config] of Object.entries(routes)) {
+  const url = origin + pathname;
+  if (!sitemap.includes(`<loc>${url}</loc>`)) throw new Error(`${url} отсутствует в sitemap.xml`);
+  const { body, ...meta } = await prerender(pathname);
+  const route = { ...config, ...meta };
+  const page = pathname === "/" ? template : template.replace(pageHead, () => metadata(url, route));
+  const html = page
+    .replace("</head>", () => serviceLd(url, route) + faqLd(body) + "</head>")
+    .replace(root, () => `<div id="root">${body}</div>`);
+  const directory = path.join(outputDir, pathname);
+  await mkdir(directory, { recursive: true });
+  await writeFile(path.join(directory, "index.html"), html);
 }

@@ -19,21 +19,28 @@ declare global {
   interface Window {
     ym?: MetrikaFunction;
     __karkasAnalyticsBound?: boolean;
+    __karkasFormGoal?: typeof reachGoal;
   }
 }
 
-export function reachGoal(goal: string, params: Record<string, unknown> = {}) {
-  if (!Number.isInteger(METRIKA_ID) || METRIKA_ID <= 0 || typeof window === "undefined") {
-    return;
-  }
+function analyticsEnabled() {
+  return (
+    typeof window !== "undefined" &&
+    ["https://karkas-invest.ru", "https://www.karkas-invest.ru"].includes(window.location.origin) &&
+    Number.isInteger(METRIKA_ID) &&
+    METRIKA_ID > 0
+  );
+}
 
+export function reachGoal(goal: string, params: Record<string, unknown> = {}) {
+  if (!analyticsEnabled()) return;
   window.ym?.(METRIKA_ID, "reachGoal", goal, params);
 }
 
 export function initAnalytics() {
-  if (!Number.isInteger(METRIKA_ID) || METRIKA_ID <= 0 || typeof window === "undefined") {
-    return;
-  }
+  if (!analyticsEnabled() || window.__karkasAnalyticsBound) return;
+  window.__karkasAnalyticsBound = true;
+  window.__karkasFormGoal = reachGoal;
 
   if (!window.ym) {
     const queue: MetrikaFunction = (...args: unknown[]) => {
@@ -58,20 +65,16 @@ export function initAnalytics() {
     webvisor: true,
   });
 
-  if (!window.__karkasAnalyticsBound) {
-    window.__karkasAnalyticsBound = true;
-    document.addEventListener("click", (event) => {
-      const target = event.target as Element | null;
-      const link = target?.closest("a[href]") as HTMLAnchorElement | null;
-      if (!link) return;
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    const link = target?.closest("a[href]") as HTMLAnchorElement | null;
+    if (!link) return;
 
-      const href = link.href;
-      if (href.startsWith("tel:")) reachGoal("click_phone", { channel: "phone" });
-      if (href.includes("max.ru/")) reachGoal("click_max", { channel: "max" });
-      if (href.includes("wa.me/")) reachGoal("click_whatsapp", { channel: "whatsapp" });
-      if (href.includes("t.me/")) reachGoal("click_telegram", { channel: "telegram" });
-    });
-  }
+    if (link.protocol === "tel:") reachGoal("click_phone", { channel: "phone" });
+    if (link.hostname === "max.ru") reachGoal("click_max", { channel: "max" });
+    if (link.hostname === "wa.me") reachGoal("click_whatsapp", { channel: "whatsapp" });
+    if (link.hostname === "t.me") reachGoal("click_telegram", { channel: "telegram" });
+  });
 }
 
 export function readAttribution(): Attribution {

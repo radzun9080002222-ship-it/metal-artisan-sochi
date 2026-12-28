@@ -9,17 +9,15 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as VacanciesRouteImport } from './routes/vacancies'
 import { Route as SvarochnyeRabotyRouteImport } from './routes/svarochnye-raboty'
 import { Route as MetalloobrabotkaRouteImport } from './routes/metalloobrabotka'
+import { Route as MetallokonstruktsiiRouteImport } from './routes/metallokonstruktsii'
+import { Route as KarkasyBnsRouteImport } from './routes/karkasy-bns'
 import { Route as ChastnymRouteImport } from './routes/chastnym'
+import { Route as ArendaSpetstehnikiRouteImport } from './routes/arenda-spetstehniki'
+import { Route as IndexRouteImport } from './routes/index'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const VacanciesRoute = VacanciesRouteImport.update({
   id: '/vacancies',
   path: '/vacancies',
@@ -35,22 +33,48 @@ const MetalloobrabotkaRoute = MetalloobrabotkaRouteImport.update({
   path: '/metalloobrabotka',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MetallokonstruktsiiRoute = MetallokonstruktsiiRouteImport.update({
+  id: '/metallokonstruktsii',
+  path: '/metallokonstruktsii',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KarkasyBnsRoute = KarkasyBnsRouteImport.update({
+  id: '/karkasy-bns',
+  path: '/karkasy-bns',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChastnymRoute = ChastnymRouteImport.update({
   id: '/chastnym',
   path: '/chastnym',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArendaSpetstehnikiRoute = ArendaSpetstehnikiRouteImport.update({
+  id: '/arenda-spetstehniki',
+  path: '/arenda-spetstehniki',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/arenda-spetstehniki': typeof ArendaSpetstehnikiRoute
   '/chastnym': typeof ChastnymRoute
+  '/karkasy-bns': typeof KarkasyBnsRoute
+  '/metallokonstruktsii': typeof MetallokonstruktsiiRoute
   '/metalloobrabotka': typeof MetalloobrabotkaRoute
   '/svarochnye-raboty': typeof SvarochnyeRabotyRoute
   '/vacancies': typeof VacanciesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/arenda-spetstehniki': typeof ArendaSpetstehnikiRoute
   '/chastnym': typeof ChastnymRoute
+  '/karkasy-bns': typeof KarkasyBnsRoute
+  '/metallokonstruktsii': typeof MetallokonstruktsiiRoute
   '/metalloobrabotka': typeof MetalloobrabotkaRoute
   '/svarochnye-raboty': typeof SvarochnyeRabotyRoute
   '/vacancies': typeof VacanciesRoute
@@ -58,7 +82,10 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/arenda-spetstehniki': typeof ArendaSpetstehnikiRoute
   '/chastnym': typeof ChastnymRoute
+  '/karkasy-bns': typeof KarkasyBnsRoute
+  '/metallokonstruktsii': typeof MetallokonstruktsiiRoute
   '/metalloobrabotka': typeof MetalloobrabotkaRoute
   '/svarochnye-raboty': typeof SvarochnyeRabotyRoute
   '/vacancies': typeof VacanciesRoute
@@ -67,16 +94,30 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/arenda-spetstehniki'
     | '/chastnym'
+    | '/karkasy-bns'
+    | '/metallokonstruktsii'
     | '/metalloobrabotka'
     | '/svarochnye-raboty'
     | '/vacancies'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/chastnym' | '/metalloobrabotka' | '/svarochnye-raboty' | '/vacancies'
+  to:
+    | '/'
+    | '/arenda-spetstehniki'
+    | '/chastnym'
+    | '/karkasy-bns'
+    | '/metallokonstruktsii'
+    | '/metalloobrabotka'
+    | '/svarochnye-raboty'
+    | '/vacancies'
   id:
     | '__root__'
     | '/'
+    | '/arenda-spetstehniki'
     | '/chastnym'
+    | '/karkasy-bns'
+    | '/metallokonstruktsii'
     | '/metalloobrabotka'
     | '/svarochnye-raboty'
     | '/vacancies'
@@ -84,7 +125,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ArendaSpetstehnikiRoute: typeof ArendaSpetstehnikiRoute
   ChastnymRoute: typeof ChastnymRoute
+  KarkasyBnsRoute: typeof KarkasyBnsRoute
+  MetallokonstruktsiiRoute: typeof MetallokonstruktsiiRoute
   MetalloobrabotkaRoute: typeof MetalloobrabotkaRoute
   SvarochnyeRabotyRoute: typeof SvarochnyeRabotyRoute
   VacanciesRoute: typeof VacanciesRoute
@@ -92,13 +136,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/vacancies': {
       id: '/vacancies'
       path: '/vacancies'
@@ -120,6 +157,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MetalloobrabotkaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/metallokonstruktsii': {
+      id: '/metallokonstruktsii'
+      path: '/metallokonstruktsii'
+      fullPath: '/metallokonstruktsii'
+      preLoaderRoute: typeof MetallokonstruktsiiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/karkasy-bns': {
+      id: '/karkasy-bns'
+      path: '/karkasy-bns'
+      fullPath: '/karkasy-bns'
+      preLoaderRoute: typeof KarkasyBnsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chastnym': {
       id: '/chastnym'
       path: '/chastnym'
@@ -127,12 +178,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChastnymRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/arenda-spetstehniki': {
+      id: '/arenda-spetstehniki'
+      path: '/arenda-spetstehniki'
+      fullPath: '/arenda-spetstehniki'
+      preLoaderRoute: typeof ArendaSpetstehnikiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ArendaSpetstehnikiRoute: ArendaSpetstehnikiRoute,
   ChastnymRoute: ChastnymRoute,
+  KarkasyBnsRoute: KarkasyBnsRoute,
+  MetallokonstruktsiiRoute: MetallokonstruktsiiRoute,
   MetalloobrabotkaRoute: MetalloobrabotkaRoute,
   SvarochnyeRabotyRoute: SvarochnyeRabotyRoute,
   VacanciesRoute: VacanciesRoute,

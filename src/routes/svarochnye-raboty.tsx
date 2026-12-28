@@ -9,7 +9,6 @@ import {
   PriceTable,
   ServiceGrid,
   Steps,
-  TrustStrip,
   type PriceRow,
   type ServiceItem,
 } from "@/components/b2c/shared";
@@ -160,7 +159,7 @@ const faq = [
 
 function SvarochnyeRabotyPage() {
   return (
-    <B2CLayout activeTo="/svarochnye-raboty">
+    <B2CLayout page={PAGE}>
       <Hero
         page={PAGE}
         eyebrow="Сварные изделия · Сочи и Адлер"
@@ -170,23 +169,7 @@ function SvarochnyeRabotyPage() {
           </>
         }
         lead="Изготовление и монтаж сварных изделий для дома, двора и гостевого дома. Свой цех в Адлере. Замер и монтаж — по согласованию."
-        bullets={[
-          "Изготовление в собственном цехе",
-          "Замер по Сочи и Адлеру — по согласованию",
-          "Антикоррозийное покрытие под морской климат",
-          "Работаем по вашему фото или эскизу",
-        ]}
-        image="/assets/montazh2.webp"
-        imageAlt="Монтаж сварной металлоконструкции на объекте в Сочи"
-      />
-
-      <TrustStrip
-        items={[
-          { value: "Свой цех и кран", label: "Собственное производство" },
-          { value: "Замер на месте", label: "По согласованию" },
-          { value: "Аттестованные сварщики", label: "Те же, что на объектах" },
-          { value: "Физлица и компании", label: "Условия согласуем при заказе" },
-        ]}
+        image="/assets/welding.webp"
       />
 
       {SHOW_PRICES ? (
@@ -194,13 +177,18 @@ function SvarochnyeRabotyPage() {
           id="ceny"
           eyebrow="Прайс"
           title="Сколько это стоит"
-          lead="Ориентир по основным изделиям. Окончательная сумма — после замера, без неё цифры в интернете всегда врут."
+          lead="Ориентир по основным изделиям. Уточним сумму после замера."
           rows={priceRows}
           note={priceNote}
         />
       ) : null}
 
-      <ServiceGrid page={PAGE} eyebrow="Изделия" title="Что варим и ставим" items={services} />
+      <ServiceGrid
+        page={PAGE}
+        eyebrow="Изделия"
+        title="Изделия для дома и участка"
+        items={services}
+      />
 
       <Steps items={steps} />
 
@@ -217,7 +205,6 @@ function SvarochnyeRabotyPage() {
           </>
         }
         lead="Опишите задачу своими словами. Перезвоним, уточним детали и при необходимости обсудим замер."
-        placeholder="Например: откатные ворота 4 м, нужна автоматика"
       />
     </B2CLayout>
   );

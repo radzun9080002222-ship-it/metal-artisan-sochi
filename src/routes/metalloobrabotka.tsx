@@ -9,7 +9,6 @@ import {
   PriceTable,
   ServiceGrid,
   Steps,
-  TrustStrip,
   type PriceRow,
   type ServiceItem,
 } from "@/components/b2c/shared";
@@ -162,7 +161,7 @@ const faq = [
 
 function MetalloobrabotkaPage() {
   return (
-    <B2CLayout activeTo="/metalloobrabotka">
+    <B2CLayout page={PAGE}>
       <Hero
         page={PAGE}
         eyebrow="Металлообработка · Адлер, ул. Гастелло"
@@ -171,24 +170,8 @@ function MetalloobrabotkaPage() {
             Хомуты, кольца, <span className="text-ember">гибка и резка</span>
           </>
         }
-        lead="Мелкие металлоизделия и обработка металла в собственном цехе. Принимаем штучные заказы. Стоимость и срок согласуем по размерам и количеству."
-        bullets={[
-          "От одной штуки — разовые заказы берём",
-          "Свой цех в Адлере, а не посредничество",
-          "Хватит размеров и эскиза от руки",
-          "Условия оплаты согласуем при заказе",
-        ]}
+        lead="Изготавливаем детали от одной штуки в собственном цехе. Для расчёта нужны размеры, марка металла и количество."
         image="/assets/karkas-production.webp"
-        imageAlt="Изготовление арматурных каркасов и металлоизделий в цехе"
-      />
-
-      <TrustStrip
-        items={[
-          { value: "От 1 шт", label: "Минимальный заказ" },
-          { value: "По вашим размерам", label: "Расчёт стоимости" },
-          { value: "Адлер, Гастелло", label: "Забрать можно самому" },
-          { value: "Без чертежей", label: "Достаточно эскиза" },
-        ]}
       />
 
       {SHOW_PRICES ? (
@@ -219,7 +202,6 @@ function MetalloobrabotkaPage() {
           </>
         }
         lead="Размер, количество и срок. Уточним детали и подготовим расчёт."
-        placeholder="Например: 40 хомутов Ø6, 150×150 мм, нужно завтра"
       />
     </B2CLayout>
   );

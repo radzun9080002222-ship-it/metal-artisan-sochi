@@ -4,307 +4,594 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex,nofollow" />
+    <meta http-equiv="Content-Security-Policy" content="form-action 'none'; base-uri 'none'" />
     <title>Заявка на расчёт</title>
+    <link rel="stylesheet" href="/fonts/local.css" />
     <style>
       :root {
-        color-scheme: dark;
-        font-family: Manrope, Arial, sans-serif;
-        --background: #11100e;
-        --foreground: #f7f4ef;
-        --muted: #a99f92;
-        --border: #39352f;
-        --ember: #ff5b00;
-        --ember-hover: #ff7425;
+        color-scheme: light;
+        font:
+          500 16px/1.45 Manrope,
+          Arial,
+          sans-serif;
+        --ink: #1b2024;
+        --muted: #565f67;
+        --line: #d7dce0;
+        --action: #ff601c;
+        --error: #a32716;
+        color: var(--ink);
+        background: white;
       }
-
       * {
         box-sizing: border-box;
       }
-
-      html,
-      body {
+      [hidden] {
+        display: none !important;
+      }
+      body,
+      p,
+      h2 {
         margin: 0;
-        min-height: 100%;
-        background: transparent;
-        color: var(--foreground);
       }
-
-      body {
-        padding: 2px;
+      main {
+        padding: 3px;
+        margin: auto;
+        max-width: 720px;
+        overflow-wrap: anywhere;
       }
-
       form {
         display: grid;
-        gap: 16px;
+        gap: 14px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-
+      form > * {
+        grid-column: 1 / -1;
+        min-width: 0;
+      }
+      .half {
+        grid-column: auto;
+      }
       .field {
         display: grid;
-        gap: 8px;
+        gap: 6px;
+        grid-template-columns: minmax(0, 1fr);
       }
-
-      label,
-      .label {
-        color: var(--muted);
-        font-size: 11px;
+      label {
+        font-size: 13px;
         font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
       }
-
+      .optional {
+        color: var(--muted);
+        font-weight: 500;
+      }
       input,
+      select,
+      textarea,
+      button {
+        font: inherit;
+        color: inherit;
+        border-radius: 4px;
+        min-width: 0;
+      }
+      input:not([type="checkbox"]),
+      select,
       textarea {
         width: 100%;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: var(--background);
-        color: var(--foreground);
-        caret-color: var(--ember);
-        font: inherit;
-        font-size: 16px;
-        line-height: 1.4;
-        outline: none;
-        padding: 12px 16px;
+        padding: 10px 12px;
+        min-height: 46px;
+        border: 1px solid var(--line);
+        background: white;
       }
-
-      input:focus,
-      textarea:focus {
-        border-color: var(--ember);
-        box-shadow: 0 0 0 2px rgb(255 91 0 / 14%);
-      }
-
       input::placeholder,
       textarea::placeholder {
-        color: #7f776c;
+        color: #67717a;
         opacity: 1;
       }
-
       textarea {
-        min-height: 116px;
         resize: vertical;
+        min-height: 80px;
       }
-
+      :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 1px;
+      }
+      [aria-invalid="true"] {
+        outline: 2px solid var(--error);
+        outline-offset: 1px;
+      }
       .consent {
         display: flex;
         align-items: flex-start;
-        gap: 12px;
-        color: var(--muted);
+        gap: 10px;
         font-size: 12px;
-        line-height: 1.5;
-        letter-spacing: 0;
-        text-transform: none;
+        font-weight: 500;
+        color: var(--muted);
       }
-
       .consent input {
-        width: 16px;
-        height: 16px;
-        margin: 2px 0 0;
-        padding: 0;
-        flex: 0 0 auto;
-        accent-color: var(--ember);
+        margin: 1px 0 0;
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        accent-color: var(--action);
       }
-
       a {
-        color: var(--ember);
+        color: var(--ink);
         text-underline-offset: 2px;
       }
-
       button {
-        min-height: 50px;
-        border: 0;
-        border-radius: 6px;
-        background: var(--ember);
-        color: #120b06;
+        min-height: 48px;
+        border: none;
+        background: var(--action);
+        color: #080808;
         cursor: pointer;
-        font: inherit;
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 800;
-        padding: 14px 24px;
-      }
-
-      button:hover {
-        background: var(--ember-hover);
-      }
-
-      button:disabled {
-        cursor: wait;
-        opacity: 0.65;
-      }
-
-      .error {
-        display: none;
-        border: 1px solid rgb(239 68 68 / 45%);
-        border-radius: 6px;
-        background: rgb(239 68 68 / 10%);
-        color: #fecaca;
-        font-size: 14px;
-        line-height: 1.45;
         padding: 12px 16px;
       }
-
-      .success {
+      button:hover {
+        background: #ff753a;
+      }
+      button:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+      .error {
+        color: var(--error);
+        font-size: 14px;
+      }
+      .error:empty {
         display: none;
-        min-height: 330px;
-        align-content: center;
-        border: 1px solid rgb(255 91 0 / 45%);
-        border-radius: 12px;
-        background: rgb(255 91 0 / 10%);
-        padding: 28px;
       }
-
-      .success h2 {
-        margin: 0;
-        font-size: 26px;
+      .success {
+        padding: 20px;
+        background: #f3f5f6;
+        border-left: 3px solid var(--action);
       }
-
+      h2 {
+        font-size: 22px;
+        line-height: 1.25;
+      }
       .success p {
-        margin: 10px 0 0;
+        margin-top: 8px;
         color: var(--muted);
         font-size: 14px;
-        line-height: 1.55;
       }
-
       .honeypot {
         position: absolute;
         left: -9999px;
-        width: 1px;
-        height: 1px;
         opacity: 0;
+        pointer-events: none;
+      }
+      @media (max-width: 399px) {
+        .half {
+          grid-column: 1/-1;
+        }
+        form {
+          gap: 12px;
+        }
+      }
+
+      .selection {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 4px 12px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 12px;
+      }
+      .selection span {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .selection strong {
+        font-size: 15px;
+      }
+      .upload {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .picker {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      .picker svg {
+        flex-shrink: 0;
+      }
+      .picker:focus-within {
+        outline: 2px solid var(--ink);
+      }
+      .picker input {
+        opacity: 0;
+        cursor: pointer;
+        position: absolute;
+        inset: 0;
+        height: 100%;
+      }
+      .upload button {
+        margin-left: auto;
+        background: #f3f5f6;
+        min-height: 44px;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      .upload button:hover {
+        background: #e8ebee;
       }
     </style>
   </head>
   <body>
-    <form id="lead-form">
-      <input
-        class="honeypot"
-        type="text"
-        name="website"
-        tabindex="-1"
-        autocomplete="off"
-        aria-hidden="true"
-      />
-
-      <div class="field">
-        <label for="lead-name">Имя</label>
+    <main>
+      <noscript
+        >Для работы формы включите JavaScript или позвоните по номеру
+        <a href="tel:+79180039374">+7 (918) 003-93-74</a>.</noscript
+      >
+      <form id="lead-form" method="post" class="ym-disable-keys">
         <input
-          id="lead-name"
-          name="name"
+          class="honeypot"
           type="text"
-          placeholder="Как к вам обращаться"
-          autocomplete="name"
-          required
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
         />
-      </div>
-
-      <div class="field">
-        <label for="lead-phone">Телефон</label>
-        <input
-          id="lead-phone"
-          name="phone"
-          type="tel"
-          placeholder="+7"
-          autocomplete="tel"
-          inputmode="tel"
-          required
-        />
-      </div>
-
-      <div class="field">
-        <label for="lead-details">Что требуется</label>
-        <textarea
-          id="lead-details"
-          name="details"
-          placeholder="Кратко опишите задачу, объём, город и желаемый срок"
-        ></textarea>
-      </div>
-
-      <label class="consent">
-        <input name="consent" type="checkbox" value="1" required />
-        <span>
-          Согласен на обработку персональных данных в соответствии с
-          <a href="/privacy/" target="_top">политикой конфиденциальности</a>.
-        </span>
-      </label>
-
-      <p id="form-error" class="error" role="alert"></p>
-      <button id="submit-button" type="submit">Отправить заявку →</button>
-    </form>
-
-    <section id="form-success" class="success" aria-live="polite">
-      <h2>Заявка отправлена</h2>
-      <p>
-        Спасибо! Заявка доставлена менеджеру в Telegram. Свяжемся с вами в течение
-        рабочего дня.
-      </p>
-    </section>
-
+        <p class="selection"><span id="kind">Услуга</span><strong id="service"></strong></p>
+        <div class="field half">
+          <label for="lead-name">Имя</label>
+          <input
+            id="lead-name"
+            name="name"
+            type="text"
+            placeholder="Ваше имя"
+            autocomplete="name"
+            maxlength="80"
+            required
+          />
+        </div>
+        <div class="field half">
+          <label for="lead-phone">Телефон</label>
+          <input
+            id="lead-phone"
+            name="phone"
+            type="tel"
+            placeholder="+7 (___) ___-__-__"
+            autocomplete="tel"
+            inputmode="tel"
+            maxlength="25"
+            required
+          />
+        </div>
+        <div class="field" data-rent hidden>
+          <label for="place">Место подачи</label>
+          <input
+            id="place"
+            type="text"
+            maxlength="160"
+            placeholder="Район, улица или название объекта"
+          />
+        </div>
+        <div class="field half" data-rent hidden>
+          <label for="delivery">Дата подачи</label><input id="delivery" type="date" />
+        </div>
+        <div class="field half" data-rent hidden>
+          <label for="duration">Срок аренды</label
+          ><input id="duration" type="text" maxlength="80" placeholder="Например, 2 смены" />
+        </div>
+        <div class="field">
+          <label for="lead-details"
+            >Комментарий <span class="optional">· необязательно</span></label
+          >
+          <textarea
+            id="lead-details"
+            name="details"
+            maxlength="2000"
+            rows="3"
+            placeholder="Размеры, количество, город и желаемый срок"
+          ></textarea>
+        </div>
+        <div class="upload" id="upload">
+          <label class="picker">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path
+                d="m21 11-9.4 9.4a6 6 0 0 1-8.5-8.5l9.4-9.4a4 4 0 0 1 5.7 5.7L8.8 17.6a2 2 0 0 1-2.8-2.8l8.4-8.4"
+              />
+            </svg>
+            <span id="drawing-label"
+              >Прикрепить чертёж или фото <span class="optional">· до 15 МБ</span></span
+            >
+            <input
+              type="file"
+              name="drawing"
+              id="drawing"
+              accept=".pdf,.dwg,.dxf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.xls,.xlsx,.zip"
+            />
+          </label>
+          <button id="clear" type="button" hidden>Убрать</button>
+        </div>
+        <label
+          class="consent"
+          id="logistics"
+          style="color: var(--ink); font-size: 14px; font-weight: 700"
+        >
+          <input type="checkbox" id="with-delivery" />Включить в расчёт доставку и разгрузку
+        </label>
+        <label class="consent">
+          <input name="consent" type="checkbox" value="1" required />
+          <span
+            >Соглашаюсь на обработку персональных данных в соответствии с
+            <a href="/privacy/" target="_blank" rel="noopener"
+              >политикой конфиденциальности</a
+            ></span
+          >
+        </label>
+        <p id="form-error" class="error" role="alert"></p>
+        <button id="submit-button" type="submit" disabled>
+          Отправить заявку <span aria-hidden="true">→</span>
+        </button>
+      </form>
+      <section id="form-success" class="success" role="status" tabindex="-1" hidden>
+        <h2>Заявка отправлена</h2>
+        <p>Менеджер свяжется с вами, чтобы уточнить детали и подготовить расчёт.</p>
+      </section>
+    </main>
     <script>
       (() => {
         const endpoint = "https://leads.62.60.248.177.nip.io/api/leads";
-        const form = document.getElementById("lead-form");
+        const live = ["https://karkas-invest.ru", "https://www.karkas-invest.ru"].includes(
+          location.origin,
+        );
+        const params = new URLSearchParams(location.search);
+        const form = document.querySelector("form");
         const button = document.getElementById("submit-button");
+        const buttonText = button.textContent;
         const error = document.getElementById("form-error");
         const success = document.getElementById("form-success");
-        const attributionKeys = [
-          "utm_source",
-          "utm_medium",
-          "utm_campaign",
-          "utm_content",
-          "utm_term",
-          "yclid",
-        ];
+        const content = document.querySelector("main");
+
+        function resize() {
+          if (window.parent === window) return;
+          const height = Math.ceil(content.getBoundingClientRect().height);
+          window.parent.postMessage({ type: "form-height", height }, location.origin);
+        }
+        if ("ResizeObserver" in window) new ResizeObserver(resize).observe(content);
+        window.addEventListener("load", resize);
+        window.addEventListener("resize", resize);
+
+        function addAttribution(payload) {
+          let pageURL = new URL(location.href);
+          try {
+            pageURL = new URL(window.parent.location.href);
+          } catch {}
+          payload.set("page_url", pageURL.href);
+          let saved = {};
+          try {
+            saved = JSON.parse(sessionStorage.getItem("lead_attribution") || "{}");
+          } catch {}
+          for (const key of [
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "utm_content",
+            "utm_term",
+            "yclid",
+          ]) {
+            const value = pageURL.searchParams.get(key) || params.get(key) || saved?.[key];
+            if (typeof value === "string" && value) payload.set(key, value);
+          }
+        }
+
+        function clearError() {
+          error.textContent = "";
+          const field = form.querySelector('[aria-invalid="true"]');
+          if (field) {
+            field.removeAttribute("aria-invalid");
+            field.removeAttribute("aria-errormessage");
+          }
+        }
+
+        function invalid(field, message) {
+          field.setAttribute("aria-invalid", "true");
+          field.setAttribute("aria-errormessage", error.id);
+          error.textContent = message;
+          resize();
+          field.focus();
+        }
+
+        form.addEventListener("input", clearError);
+
+        const rent = params.get("mode") === "rent";
+        const page = params.get("page") || (rent ? "rent" : "index");
+        const service =
+          (params.get("service") || "").trim().slice(0, 240) ||
+          (rent ? "Аренда спецтехники" : "Расчёт стоимости");
+        const source = ["chastnym", "metalloobrabotka", "svarochnye-raboty"].includes(page)
+          ? "b2c_form"
+          : "site_form";
+        const callback = !rent && service === "Обратный звонок";
+        document.getElementById("service").textContent = service;
+        const place = document.getElementById("place");
+        const delivery = document.getElementById("delivery");
+        const duration = document.getElementById("duration");
+        const drawing = document.getElementById("drawing");
+        const details = document.getElementById("lead-details");
+        if (rent || callback) {
+          document.getElementById("logistics").hidden = true;
+          document.getElementById("upload").hidden = true;
+          drawing.disabled = true;
+        }
+        if (callback) {
+          document.querySelector(".selection").hidden = true;
+          details.placeholder = "Когда вам удобно принять звонок?";
+          details.rows = 2;
+        } else if (rent) {
+          document.getElementById("kind").textContent = "Техника";
+          document.getElementById("service").textContent = service.replace(/^Аренда — /, "");
+          document.querySelectorAll("[data-rent]").forEach((row) => (row.hidden = false));
+          delivery.min = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(
+            new Date(),
+          );
+          details.placeholder = "Вид работ, объём, условия подъезда к объекту";
+        } else {
+          const remove = document.getElementById("clear");
+          const caption = document.getElementById("drawing-label");
+          const original = caption.cloneNode(true);
+          drawing.addEventListener("change", () => {
+            const file = drawing.files[0];
+            remove.hidden = !file;
+            if (file) caption.textContent = file.name;
+            else caption.replaceChildren(...original.cloneNode(true).childNodes);
+            clearError();
+            checkDrawing();
+          });
+          remove.addEventListener("click", () => {
+            drawing.value = "";
+            drawing.dispatchEvent(new Event("change"));
+            drawing.focus();
+          });
+        }
+
+        function checkDrawing() {
+          const file = drawing.files[0];
+          if (!file) return true;
+          if (file.size === 0 || file.size > 15 * 1024 * 1024) {
+            invalid(drawing, "Выберите непустой файл размером до 15 МБ.");
+            return false;
+          }
+          if (!drawing.accept.split(",").some((ext) => file.name.toLowerCase().endsWith(ext))) {
+            invalid(
+              drawing,
+              "Выберите PDF, DWG, DXF, фото, документ Word или Excel либо архив ZIP.",
+            );
+            return false;
+          }
+          return true;
+        }
 
         form.addEventListener("submit", async (event) => {
           event.preventDefault();
-          button.disabled = true;
-          button.textContent = "Отправляем…";
-          error.style.display = "none";
-          error.textContent = "";
+          if (button.disabled) return;
+          clearError();
+          const fields = form.elements;
+          const customer = fields.namedItem("name");
+          const phone = fields.namedItem("phone");
+          if (!customer.value.trim()) return invalid(customer, "Укажите имя.");
+          if (
+            !/^\+?[\d\s().-]+$/.test(phone.value.trim()) ||
+            !/^\d{10,15}$/.test(phone.value.replace(/\D/g, ""))
+          ) {
+            return invalid(
+              phone,
+              "Введите телефон с кодом города или оператора, от 10 до 15 цифр.",
+            );
+          }
+          if (rent && !delivery.validity.valid)
+            return invalid(delivery, "Выберите сегодняшнее число или более позднюю дату.");
+          if (!rent && !checkDrawing()) return;
+          // The receiver sends attachments with a Telegram caption limited to 1024 characters.
+          if (drawing.files.length && details.value.length > 600)
+            return invalid(
+              details,
+              "Сократите комментарий к файлу до 600 символов, чтобы он дошёл целиком.",
+            );
+          if (!fields.consent.checked)
+            return invalid(
+              fields.consent,
+              "Для отправки подтвердите согласие на обработку персональных данных.",
+            );
+          if (!form.reportValidity()) return;
 
           const payload = new FormData(form);
-          payload.set("service", "Определить менеджеру");
-          payload.set("consent", "1");
-
-          let pageUrl = document.referrer || "https://karkas-invest.ru/";
-          try {
-            pageUrl = window.parent.location.href;
-          } catch {}
-          payload.set("page_url", pageUrl);
-
-          const search = new URL(pageUrl).searchParams;
-          for (const key of attributionKeys) {
-            const value = search.get(key);
-            if (value) payload.set(key, value);
+          payload.set("service", service);
+          if (rent) {
+            payload.set(
+              "details",
+              [
+                place.value.trim() && "Место подачи: " + place.value.trim(),
+                delivery.value && "Дата подачи: " + delivery.value.split("-").reverse().join("."),
+                duration.value.trim() && "Срок аренды: " + duration.value.trim(),
+                details.value.trim(),
+              ]
+                .filter(Boolean)
+                .join("\n"),
+            );
+          } else if (!drawing.files.length) payload.delete("drawing");
+          if (!rent && !callback && document.getElementById("with-delivery").checked) {
+            payload.set(
+              "details",
+              ["Рассчитать доставку и разгрузку", details.value.trim()].filter(Boolean).join("\n"),
+            );
           }
+          addAttribution(payload);
+          button.disabled = true;
 
-          try {
-            const response = await fetch(endpoint, {
-              method: "POST",
-              body: payload,
-              headers: { Accept: "application/json" },
-            });
-            const result = await response.json().catch(() => ({}));
-            if (!response.ok || !result.success) {
-              throw new Error(result.message || "Не удалось отправить заявку");
-            }
-
-            form.style.display = "none";
-            success.style.display = "grid";
+          if (live) {
+            button.textContent = "Отправляем…";
+            const controller = new AbortController();
+            const timer = setTimeout(
+              () => controller.abort(),
+              payload.has("drawing") ? 90000 : 20000,
+            );
             try {
-              window.parent.ym?.(110755114, "reachGoal", "lead_submit_success", {
-                source: "site_form",
+              const response = await fetch(endpoint, {
+                signal: controller.signal,
+                method: "POST",
+                body: payload,
+                headers: { Accept: "application/json" },
               });
+              const result = await response.json().catch(() => ({}));
+              if (!response.ok || !result.success) {
+                throw new Error(
+                  result.message || "Не удалось отправить данные. Попробуйте ещё раз.",
+                );
+              }
+            } catch (reason) {
+              error.textContent =
+                reason instanceof TypeError || reason.name === "AbortError"
+                  ? "Не удалось подтвердить отправку."
+                  : reason.message;
+              const phone = document.createElement("a");
+              phone.href = "tel:+79180039374";
+              phone.textContent = "+7 (918) 003-93-74";
+              error.append(" Можно позвонить по номеру ", phone, ".");
+              button.disabled = false;
+              button.textContent = buttonText;
+              resize();
+              return;
+            } finally {
+              clearTimeout(timer);
+            }
+            try {
+              window.parent.__karkasFormGoal?.("lead_submit_success", { source, page, service });
             } catch {}
-          } catch (submitError) {
-            error.textContent =
-              submitError instanceof Error
-                ? submitError.message
-                : "Не удалось отправить заявку. Напишите нам в мессенджер.";
-            error.style.display = "block";
-            button.disabled = false;
-            button.textContent = "Отправить заявку →";
+          } else {
+            success.querySelector("h2").textContent = "Форма заполнена верно";
+            success.querySelector("p").textContent =
+              "Это демонстрация. Заявка не отправлена. Данные остались в браузере.";
           }
+
+          form.hidden = true;
+          success.hidden = false;
+          resize();
+          success.focus();
         });
+        form.noValidate = true;
+        if (!live) button.textContent = "Проверить форму без отправки";
+        button.disabled = false;
+        resize();
       })();
     </script>
   </body>
