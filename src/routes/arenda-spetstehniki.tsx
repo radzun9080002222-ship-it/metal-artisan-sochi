@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Expand } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Layout, Order, Contact } from "@/components/site/shell";
 import { Connection, Faq } from "@/components/site/sections";
-import { fleet, filters } from "@/lib/fleet";
+import { fleet, filters, type FleetItem } from "@/lib/fleet";
 import { reachGoal } from "@/lib/analytics";
 
 export const Route = createFileRoute("/arenda-spetstehniki")({
@@ -20,6 +21,51 @@ export const Route = createFileRoute("/arenda-spetstehniki")({
   }),
   component: Rental,
 });
+
+function MachinePhoto({ machine }: { machine: FleetItem }) {
+  const [original, setOriginal] = useState(false);
+  const base = `/assets/fleet/${machine.id}`;
+  const name = `${machine.title} ${machine.model}`;
+  return (
+    <Dialog onOpenChange={(open) => open && setOriginal(false)}>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="machine-photo"
+          aria-label={`Посмотреть фото — ${name}, ${machine.year} г.`}
+        >
+          <img
+            src={`${base}.webp`}
+            srcSet={`${base}-600.webp 600w, ${base}.webp 1200w`}
+            sizes="(max-width: 740px) 90vw, (max-width: 900px) 45vw, min(30vw, 460px)"
+            loading="lazy"
+            decoding="async"
+            alt={name}
+          />
+          <span>{machine.year} г.</span>
+          <Expand size={18} aria-hidden="true" />
+        </button>
+      </DialogTrigger>
+      <DialogContent className="media-popup machine-preview" aria-describedby={undefined}>
+        <DialogTitle>
+          {machine.model} · {machine.year} г.
+        </DialogTitle>
+        <img
+          src={original ? machine.image : `${base}.webp`}
+          alt={`${name} — ${original ? "исходное фото" : "визуализация"}`}
+        />
+        <div className="photo-switch" role="group" aria-label="Вариант изображения">
+          <button type="button" aria-pressed={!original} onClick={() => setOriginal(false)}>
+            Визуализация
+          </button>
+          <button type="button" aria-pressed={original} onClick={() => setOriginal(true)}>
+            Исходное фото
+          </button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 function Rental() {
   const [selected, setSelected] = useState(() => {
@@ -78,10 +124,7 @@ function Rental() {
         <div className="triplet" aria-live="polite">
           {machines.map((m) => (
             <article className="machine" key={m.id} id={m.id}>
-              <div className="machine-photo">
-                <img src={m.image} alt={m.title + " " + m.model} />
-                <span>{m.year} г.</span>
-              </div>
+              <MachinePhoto machine={m} />
               <div className="machine-body">
                 <h2>{m.title}</h2>
                 <p>{m.model}</p>

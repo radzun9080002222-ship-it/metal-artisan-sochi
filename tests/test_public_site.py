@@ -117,6 +117,15 @@ class PublicSiteTests(unittest.TestCase):
     def test_catalogue(self):
         page = self.pages["/arenda-spetstehniki/"]
         self.assertEqual(page.html.count('class="machine"'), 6)
-        self.assertEqual(len(set(src for src in page.assets if "/assets/fleet/" in src)), 6)
+        photos = {src for src in page.assets if "/assets/fleet/" in src}
+        self.assertEqual(len(photos), 6)
+        for src in photos:
+            with self.subTest(photo=src):
+                image = BUILD / src.lstrip("/")
+                self.assertEqual(image.suffix, ".webp")
+                self.assertTrue(image.with_suffix(".jpg").is_file())
+                small = image.with_name(image.stem + "-600.webp")
+                self.assertTrue(small.is_file())
+                self.assertIn(small.name + " 600w", page.html)
         for model in ["SWE135E-3H", "SWE90UF", "53215-15", "KOLUMAN S-3", "ГАЗель", "Соболь"]:
             self.assertIn(model, page.html)

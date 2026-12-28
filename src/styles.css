@@ -571,12 +571,14 @@ footer a:not(.brand):hover,
   gap: clamp(18px, 1.65vw, 32px);
   margin-top: 40px;
 }
-.gallery-grid button {
+.gallery-grid button,
+.machine-photo {
   overflow: hidden;
   position: relative;
   aspect-ratio: 1.55;
 }
-.gallery-grid img {
+.gallery-grid img,
+.machine-photo img {
   object-fit: cover;
   width: 100%;
   height: 100%;
@@ -1046,21 +1048,40 @@ body:has([role="dialog"], .mobile-nav, #apply iframe:focus) .quick-contact {
   scroll-margin-top: 24px;
 }
 .machine-photo {
-  position: relative;
-}
-.machine-photo img {
+  container-type: inline-size;
   width: 100%;
-  aspect-ratio: 1.55;
-  object-fit: cover;
+  background: var(--coal);
+  color: white;
+  cursor: zoom-in;
+}
+.machine-photo > svg {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  filter: drop-shadow(0 1px 3px #000);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .machine-photo:hover img {
+    transform: scale(1.025);
+  }
 }
 .machine-photo span {
   position: absolute;
   top: 16px;
   left: 16px;
-  background: var(--coal);
-  color: white;
+  background: #10161cd9;
+  border: 1px solid #ffffff38;
   padding: 5px 12px;
   font-size: 13px;
+}
+@container (max-width: 399px) {
+  .machine-photo span {
+    top: 8px;
+    left: 8px;
+    padding: 3px 7px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
 }
 .machine-body {
   display: flex;
@@ -1137,6 +1158,27 @@ body:has([role="dialog"], .mobile-nav, #apply iframe:focus) .quick-contact {
   max-height: 72dvh;
   object-fit: contain;
   background: var(--night);
+}
+.machine-preview img {
+  aspect-ratio: 3 / 2;
+  max-height: max(130px, 92dvh - 166px);
+}
+.photo-switch {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 4vw, 36px);
+}
+.photo-switch button {
+  min-height: 44px;
+  font-size: clamp(13px, 3.5vw, 15px);
+  font-weight: 700;
+  color: #b7c1c9;
+  border-bottom: 2px solid transparent;
+}
+.photo-switch button:hover,
+.photo-switch button[aria-pressed="true"] {
+  color: white;
+  border-color: var(--fire);
 }
 
 @media (max-width: 1199px) {
