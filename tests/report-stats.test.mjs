@@ -36,6 +36,39 @@ test("Отсутствие интеграции и ошибки не подме�
   assert.equal(selectCampaign(d, true), null);
 });
 
+test("События аренды считаются отдельно от расходов Директа и обрезаются по дате подключения", () => {
+  const d = demoReport();
+  const meta = {
+    scope: "rental_events",
+    counter_id: d.meta.counter_id,
+    tracking_from: "2026-11-29",
+    period_from: "2026-11-29",
+    period_to: "2026-11-30",
+  };
+  d.rental_status = "events";
+  assert.equal(selectCampaign(d, true), null);
+  d.rental = {
+    meta,
+    daily: [
+      { date: meta.period_from, leads: 1, filters: 3, requests: 2 },
+      { date: meta.period_to, leads: 0, filters: 2, requests: 1 },
+    ],
+  };
+  const r = selectCampaign(d, true);
+  assert.equal(r, d.rental);
+  assert.deepEqual(presetRange(meta, "30d"), [meta.period_from, meta.period_to]);
+  const both = summarize(r, ...presetRange(meta, "7d"));
+  assert.deepEqual([both.requests, both.leads, both.filters], [3, 1, 5]);
+  assert.equal(both.spend, undefined);
+  assert.equal(summarize(r, ...presetRange(meta, "today")).leads, 0);
+  assert.equal(selectCampaign({ ...d, rental_status: "events_stale" }, true), r);
+  r.daily.pop();
+  assert.equal(summarize(r, ...presetRange(meta, "7d")).leads, null);
+  meta.counter_id = -1;
+  assert.equal(selectCampaign(d, true), null);
+  assert.equal(selectCampaign(d, false), d);
+});
+
 test("За весь период берутся уникальные из Метрики, за часть — суммы по дням", () => {
   const d = demoReport();
   d.metrika.users = 121;

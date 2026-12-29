@@ -19,7 +19,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
-from typing import NamedTuple
+from typing import Iterable, NamedTuple
 
 # ─────────────────────────── настройки ───────────────────────────
 
@@ -77,7 +77,15 @@ class Campaign(NamedTuple):
 BNS = Campaign(CAMPAIGN_ID, CAMPAIGN_NAME, tuple(GOALS), BUDGET_WEEK, CPC_CAP, GEO, SCHEDULE)
 
 
-def rental_config() -> Campaign | None:
+class RentalEvents(NamedTuple):
+    tracking_from: date
+    goals: tuple[tuple[int, str, str], ...]
+
+    def period_from(self, today: date) -> date:
+        return max(self.tracking_from, today - timedelta(days=DAYS_BACK - 1))
+
+
+def rental_config(today: date | None = None) -> Campaign | RentalEvents | None:
     """Читает только параметры аренды. Значения ID попадут в фильтры API."""
     def setting(key: str) -> str:
         return os.environ.get("RENTAL_" + key, "").strip()
@@ -97,6 +105,23 @@ def rental_config() -> Campaign | None:
 
     campaign = setting("CAMPAIGN_ID")
     lead = setting("LEAD_GOAL_ID")
+    tracking = setting("TRACKING_FROM")
+    if not campaign and tracking:
+        if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", tracking):
+            raise ValueError("RENTAL_TRACKING_FROM должна быть датой YYYY-MM-DD")
+        start = date.fromisoformat(tracking)
+        if start > (today or datetime.now(MSK).date()):
+            raise ValueError("дата начала учёта аренды ещё не наступила")
+        goals = (
+            (identifier(lead), "Заявка на аренду", "lead"),
+            (identifier(setting("FILTER_GOAL_ID")), "Выбор задачи", "filter"),
+            (identifier(setting("REQUEST_GOAL_ID")), "Открытие формы аренды", "request"),
+        )
+        ids = {goal[0] for goal in goals}
+        if len(ids) != len(goals) or ids.intersection(goal[0] for goal in BNS.goals):
+            raise ValueError("целям аренды нужны отдельные ID без повторов и совпадений с целями БНС")
+        return RentalEvents(start, goals)
+
     optional = ("FILTER_GOAL_ID", "REQUEST_GOAL_ID", "BUDGET_WEEK", "CPC_CAP")
     if not campaign and not lead and not any(setting(key) for key in optional):
         return None
@@ -454,6 +479,97 @@ def collect_report(token: str, today: date, campaign: Campaign = BNS) -> dict:
     }
 
 
+def event_snapshot(
+    config: RentalEvents, end: date, updated_at: str,
+    rows: Iterable[tuple[str, list]], totals: list,
+) -> dict:
+    """Сверяет дни с итогом Метрики. Нули допустимы только внутри подтверждённого периода."""
+    def counts(values: list) -> list[int]:
+        if not isinstance(values, list) or len(values) != len(config.goals) or any(
+            type(v) not in (int, float) or not 0 <= v < 2**53 or int(v) != v for v in values
+        ):
+            raise ValueError("неполные или некорректные данные целей аренды")
+        return [int(v) for v in values]
+
+    start = config.period_from(end)
+    if start > end:
+        raise ValueError("период предшествует началу учёта аренды")
+    days = [(start + timedelta(days=i)).isoformat() for i in range((end - start).days + 1)]
+    by_day = {}
+    for day, values in rows:
+        if day not in days or day in by_day:
+            raise ValueError("дата вне периода или повтор даты в отчёте аренды")
+        by_day[day] = counts(values)
+    totals = counts(totals)
+    if [sum(row[i] for row in by_day.values()) for i in range(len(totals))] != totals:
+        raise ValueError("дневные показатели аренды не совпадают с итогами")
+
+    columns = [kind + "s" for _, _, kind in config.goals]
+    return {
+        "meta": {
+            "scope": "rental_events",
+            "counter_id": int(COUNTER_ID),
+            "period_from": start.isoformat(),
+            "period_to": end.isoformat(),
+            "updated_at": updated_at,
+            "tracking_from": config.tracking_from.isoformat(),
+        },
+        "daily": [
+            {"date": day, **dict(zip(columns, by_day.get(day, [0] * len(columns))))}
+            for day in days
+        ],
+        "goals": [
+            {"id": goal_id, "name": label, "kind": kind, "count": value}
+            for (goal_id, label, kind), value in zip(config.goals, totals)
+        ],
+    }
+
+
+def collect_rental_events(token: str, today: date, config: RentalEvents) -> dict:
+    """Только три события аренды по всему счётчику, без привязки к рекламе."""
+    response = metrika_get(token, {
+        "ids": COUNTER_ID,
+        "metrics": ",".join(f"ym:s:goal{goal_id}reaches" for goal_id, _, _ in config.goals),
+        "dimensions": VISIT_DATE_DIMENSION,
+        "sort": VISIT_DATE_DIMENSION,
+        "date1": config.period_from(today).isoformat(),
+        "date2": today.isoformat(),
+        "accuracy": "full",
+        "limit": DAYS_BACK,
+    })
+    rows = response["data"]
+    if (not isinstance(rows, list) or response.get("sampled")
+            or response.get("total_rows", len(rows)) != len(rows)):
+        raise ValueError("неполная выгрузка событий аренды")
+    totals = response["totals"]
+    if isinstance(totals, list) and len(totals) == 1 and isinstance(totals[0], list):
+        totals = totals[0]
+    return event_snapshot(
+        config, today, datetime.now(MSK).isoformat(timespec="seconds"),
+        ((dimension_value(row, 0), row["metrics"]) for row in rows), totals,
+    )
+
+
+def previous_rental_events(config: RentalEvents, today: date) -> dict | None:
+    """При сбое повторно проверяет прежний снимок с действующими параметрами."""
+    try:
+        with open(OUT_PATH, encoding="utf-8") as source:
+            rental = json.load(source)["rental"]
+        meta = rental["meta"]
+        end = date.fromisoformat(meta["period_to"])
+        if end > today or not datetime.fromisoformat(meta["updated_at"]).tzinfo:
+            return None
+        rows = ((row["date"], [row[kind + "s"] for _, _, kind in config.goals])
+                for row in rental["daily"])
+        snapshot = event_snapshot(
+            config, end, meta["updated_at"], rows, [g["count"] for g in rental["goals"]],
+        )
+        # Отсекаем снимки рекламы, иные ID, даты начала учёта и посторонние поля.
+        return snapshot if snapshot == rental else None
+    except (OSError, KeyError, TypeError, ValueError, OverflowError):
+        return None
+
+
 def previous_rental(campaign: Campaign) -> dict | None:
     """При сбое не подменяем данные снимком другой кампании или с другими целями."""
     try:
@@ -481,7 +597,7 @@ def collect_reports(token: str, today: date) -> dict:
     """Сохраняет прежнюю структуру БНС и изолирует сбои дополнительной кампании."""
     data = collect_report(token, today)
     try:
-        campaign = rental_config()
+        campaign = rental_config(today)
     except ValueError as exc:
         log(f"отчёт аренды пропущен, {exc}")
         data["rental_status"] = "invalid"
@@ -490,15 +606,20 @@ def collect_reports(token: str, today: date) -> dict:
     if not campaign:
         data["rental_status"] = "unconfigured"
         return data
+    events = isinstance(campaign, RentalEvents)
     try:
-        data["rental"] = collect_report(token, today, campaign)
-        data["rental_status"] = "ready"
+        if events:
+            data["rental"] = collect_rental_events(token, today, campaign)
+            data["rental_status"] = "events"
+        else:
+            data["rental"] = collect_report(token, today, campaign)
+            data["rental_status"] = "ready"
     except Exception as exc:
         log(f"не удалось обновить отчёт аренды ({type(exc).__name__})")
-        previous = previous_rental(campaign)
+        previous = previous_rental_events(campaign, today) if events else previous_rental(campaign)
         if previous is not None:
             data["rental"] = previous
-            data["rental_status"] = "stale"
+            data["rental_status"] = "events_stale" if events else "stale"
         else:
             data["rental_status"] = "error"
     return data
@@ -523,11 +644,8 @@ def main() -> int:
         json.dump(data, output, ensure_ascii=False, indent=2)
         output.write("\n")
 
-    totals = data["totals"]
-    log(
-        f"записан {OUT_PATH}: расход {totals['spend']} ₽, "
-        f"кликов {totals['clicks']}, заявок {totals['leads_total']}"
-    )
+    status = data.get("rental_status", "unconfigured")
+    log(f"записан {OUT_PATH}, статус отчёта аренды — {status}")
     return 0
 
 

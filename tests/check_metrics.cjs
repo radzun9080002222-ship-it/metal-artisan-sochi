@@ -189,6 +189,11 @@ async function run(browser) {
   }
   async function submit({ pageName, source, campaign, rent = false, vacancy, error = false }) {
     const frame = page.url().includes("request/") ? page : page.frameLocator("iframe");
+    for (const channel of ["whatsapp", "telegram", "max"]) {
+      const link = frame.locator('#direct-links a[href^="' + channels[channel] + '"]');
+      await link.waitFor({ state: "visible" });
+      assert.equal(new URL(await link.getAttribute("href")).search, "");
+    }
     if (vacancy) {
       await frame.locator("select#vacancy").waitFor();
       assert.equal(await frame.locator("#vacancy").inputValue(), vacancy);

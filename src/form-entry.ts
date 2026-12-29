@@ -15,10 +15,9 @@ if (window.parent === window) {
   });
 }
 
-// После сбоя оставляем поля на месте. Ссылки не содержат данных клиента.
-const error = document.getElementById("form-error");
-error?.addEventListener("delivery-error", () => {
-  const links = document.createElement("span");
+// Каналы доступны до отправки и при сбое. Данные из полей в ссылки не передаём.
+const links = document.getElementById("direct-links");
+if (links) {
   for (const [name, url] of channels) {
     const link = document.createElement("a");
     link.target = "_blank";
@@ -27,5 +26,5 @@ error?.addEventListener("delivery-error", () => {
     link.textContent = name;
     links.append(link);
   }
-  error.append(links);
-});
+  links.parentElement?.removeAttribute("hidden");
+}

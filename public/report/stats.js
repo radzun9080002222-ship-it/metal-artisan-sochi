@@ -31,6 +31,18 @@ export function presetRange(meta, key) {
 export function selectCampaign(data, rental) {
   if (!rental) return data;
   const candidate = data.rental;
+  if (["events", "events_stale"].includes(data.rental_status)) {
+    return candidate?.meta?.scope === "rental_events" &&
+      candidate.meta.counter_id === data.meta.counter_id &&
+      !candidate.meta.campaign_id &&
+      candidate.meta.tracking_from &&
+      candidate.meta.period_from &&
+      candidate.meta.period_to &&
+      Array.isArray(candidate.daily) &&
+      candidate.daily.length
+      ? candidate
+      : null;
+  }
   if (
     !candidate?.meta?.campaign_id ||
     !Array.isArray(candidate.daily) ||
@@ -46,6 +58,24 @@ export function summarize(data, from, to) {
   const full = from === meta.period_from && to === meta.period_to;
   const rows = within(daily, from, to);
   const complete = rows.length === span(from, to);
+  if (meta.scope === "rental_events") {
+    const valid =
+      complete &&
+      rows.every(
+        (r, i) =>
+          r.date === shift(from, i) &&
+          [r.leads, r.requests, r.filters].every((v) => Number.isInteger(v) && v >= 0),
+      );
+    return {
+      rows,
+      from,
+      to,
+      complete: valid,
+      leads: valid ? total(rows, "leads") : null,
+      requests: valid ? total(rows, "requests") : null,
+      filters: valid ? total(rows, "filters") : null,
+    };
+  }
   const sum = (key, overall) =>
     full && Number.isFinite(overall) ? overall : complete ? total(rows, key) : null;
   const spend = sum("spend", totals.spend),

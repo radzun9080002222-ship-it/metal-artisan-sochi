@@ -53,11 +53,15 @@ const metric = (title, val, hint = "") =>
   `<div><dt>${title}</dt><dd>${val}</dd>${hint ? `<small>${hint}</small>` : ""}</div>`;
 const pctWidth = (n) => Math.min(100, Math.max(0, n || 0));
 
-function chart(rows) {
+function chart(rows, events) {
   const plot = $("plot"),
     label = $("readout");
-  if (!rows.length || !rows.some((r) => r.spend || r.clicks)) {
-    plot.innerHTML = '<p class="empty">В выбранные дни не было расходов и кликов.</p>';
+  const bar = events ? "requests" : "spend";
+  const line = events ? "leads" : "clicks";
+  if (!rows.some((r) => r[bar] || r[line])) {
+    plot.innerHTML = events
+      ? '<p class="empty">За выбранный период форму аренды ещё не открывали и заявок не поступало.</p>'
+      : '<p class="empty">В выбранные дни не было расходов и кликов.</p>';
     return;
   }
   const nice = (max) => {
@@ -65,23 +69,23 @@ function chart(rows) {
     return Math.max(4, Math.ceil(max / (step * 4)) * step * 4);
   };
   const count = rows.length;
-  const maxSpend = nice(Math.max(...rows.map((r) => r.spend)));
-  const maxClicks = nice(Math.max(...rows.map((r) => r.clicks)));
+  const maxBar = nice(Math.max(...rows.map((r) => r[bar])));
+  const maxLine = nice(Math.max(...rows.map((r) => r[line])));
   const pos = (i) => ((i + 0.5) / count) * 100;
   const y = (r, k, top) => 100 - 100 * (r[k] / top);
   const guide = [0, 1, 2, 3, 4]
     .map(
       (n) =>
-        `<div class="gridline" style="bottom:${n * 25}%"><span>${num((maxSpend * n) / 4)}</span><span>${num((maxClicks * n) / 4)}</span></div>`,
+        `<div class="gridline" style="bottom:${n * 25}%"><span>${num((maxBar * n) / 4)}</span><span>${num((maxLine * n) / 4)}</span></div>`,
     )
     .join("");
   const dates = rows
     .map((r, i) => `<span class="tick" style="left:${pos(i)}%">${shortDate(r.date)}</span>`)
     .join("");
   plot.innerHTML = `${guide}
- <div class="columns">${rows.map((r) => `<i style="height:${100 - y(r, "spend", maxSpend)}%"></i>`).join("")}</div>
- <svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline vector-effect="non-scaling-stroke" points="${rows.map((r, i) => `${pos(i)},${y(r, "clicks", maxClicks)}`).join(" ")}"/></svg>
- ${rows.map((r, i) => `<i class="point" style="top:${y(r, "clicks", maxClicks)}%;left:${pos(i)}%"></i>`).join("")}
+ <div class="columns">${rows.map((r) => `<i style="height:${100 - y(r, bar, maxBar)}%"></i>`).join("")}</div>
+ <svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline vector-effect="non-scaling-stroke" points="${rows.map((r, i) => `${pos(i)},${y(r, line, maxLine)}`).join(" ")}"/></svg>
+ ${rows.map((r, i) => `<i class="point" style="top:${y(r, line, maxLine)}%;left:${pos(i)}%"></i>`).join("")}
  ${dates}<i class="cursor" id="cursor"></i>
  <input type="range" min="0" max="${count - 1}" value="${count - 1}" aria-label="День на графике" id="inspect">`;
   const input = $("inspect"),
@@ -110,7 +114,9 @@ function chart(rows) {
   function inspect(i) {
     const r = rows[i];
     input.value = i;
-    label.textContent = `${dayName(r.date)}  ·  ${rub(r.spend)}  ·  Клики ${num(r.clicks)}`;
+    label.textContent = events
+      ? `${dayName(r.date)}  ·  Открытия ${num(r.requests)}  ·  Заявки ${num(r.leads)}`
+      : `${dayName(r.date)}  ·  ${rub(r.spend)}  ·  Клики ${num(r.clicks)}`;
     input.setAttribute("aria-valuetext", label.textContent);
     cursor.style.left = pos(i) + "%";
   }
@@ -215,6 +221,48 @@ function summary(d, s, rent) {
  </details>`;
 }
 
+function rentalEvents(meta, s) {
+  const daily = table(
+    "По дням",
+    ["Дата", "Подбор", "Открытия", "Заявки"],
+    [...s.rows]
+      .reverse()
+      .map((r) => [longDate(r.date), num(r.filters), num(r.requests), num(r.leads)]),
+    "Нет данных по дням.",
+  );
+  const trend =
+    s.rows.length > 1 && (s.requests || s.leads)
+      ? `<section class="panel chart">
+      <div class="panel-title"><h2>Форма аренды</h2><div class="legend"><span>Открытия</span><span>Заявки</span></div></div>
+      <div id="plot" role="group" aria-label="Открытия формы и заявки по дням"></div>
+      <output id="readout" for="inspect"></output>
+      </section>`
+      : "";
+  return `<section class="overview">
+    <div class="hero excavator">
+      <p class="eyebrow">Аренда · Все источники</p>
+      <dl class="headline">${metric("Открытия формы", num(s.requests))}${metric("Заявки", num(s.leads))}${metric("Подбор техники", num(s.filters))}</dl>
+    </div>
+    <div class="event-source">
+      <strong>Яндекс Метрика · Счётчик ${esc(meta.counter_id)}</strong>
+      <p class="muted">Учитываем действия на сайте с ${esc(longDate(meta.tracking_from))}. Расходы и цена заявки появятся после подключения отдельной кампании аренды в Директе.</p>
+    </div>
+  </section>
+  <div class="details-grid">
+    ${trend || daily}
+    ${
+      trend
+        ? daily
+        : `<section class="panel event-help">
+      <h2>Как считаем действия</h2>
+      <p><b>Подбор техники</b> — нажатие на фильтр в каталоге.</p>
+      <p><b>Открытие формы</b> — запрос условий аренды или цены машины.</p>
+      <p><b>Заявка</b> — сервер подтвердил приём формы аренды. Звонки и переписка сюда не входят.</p>
+    </section>`
+    }
+  </div>`;
+}
+
 function unavailable(status) {
   const copy = {
     invalid: [
@@ -269,7 +317,7 @@ export function mountReport(data, { onExit, demo = false } = {}) {
     </details>
    </div>
   </div>
-  <div class="tabs" role="group" aria-label="Рекламная кампания">
+  <div class="tabs" role="group" aria-label="Раздел отчёта">
    <button id="campaign-bns">${profile(cage)}Каркасы БНС</button>
    <button id="campaign-rental">${profile(digger)}Аренда спецтехники</button>
   </div>
@@ -305,7 +353,7 @@ export function mountReport(data, { onExit, demo = false } = {}) {
         b.disabled = !presetRange(report.meta, b.dataset.range);
       });
     const messages = [];
-    if (rent && data.rental_status === "stale")
+    if (rent && ["stale", "events_stale"].includes(data.rental_status))
       messages.push("Последняя выгрузка аренды не удалась. Показаны сохранённые данные.");
     if (!demo && Date.now() - Date.parse(report.meta.updated_at) > 36 * 3600000)
       messages.push(
@@ -313,8 +361,10 @@ export function mountReport(data, { onExit, demo = false } = {}) {
       );
     if (!s.complete) messages.push("Часть дневных показателей недоступна.");
     $("status").textContent = messages.join(" ");
-    $("view").innerHTML = summary(report, s, rent);
-    if (s.complete) cleanupChart = chart(s.rows);
+    const events = report.meta.scope === "rental_events";
+    $("view").innerHTML = events ? rentalEvents(report.meta, s) : summary(report, s, rent);
+    if (!$("plot")) return;
+    if (s.complete) cleanupChart = chart(s.rows, events);
     else
       $("plot").innerHTML =
         '<p class="empty">График недоступен. Выберите период с полными данными.</p>';
@@ -327,6 +377,9 @@ export function mountReport(data, { onExit, demo = false } = {}) {
     $("campaign-bns").setAttribute("aria-pressed", !rent);
     $("campaign-rental").setAttribute("aria-pressed", rent);
     report = selectCampaign(data, rent);
+    const events = report?.meta.scope === "rental_events";
+    app.querySelector("h1").textContent = events ? "Отчёт по аренде" : "Отчёт по рекламе";
+    $("period").querySelector(".shortcuts").hidden = events && report.daily.length === 1;
     $("period").hidden = !report;
     $("updated").textContent = report ? `Обновлено ${msk(report.meta.updated_at)} МСК` : "";
     if (!report) {

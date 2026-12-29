@@ -313,5 +313,116 @@ class BuildReportTests(unittest.TestCase):
             self.assertEqual(output.read_text(encoding="utf-8"), "sentinel")
 
 
+class RentalEventsTests(unittest.TestCase):
+    env = {
+        "RENTAL_TRACKING_FROM": "2026-08-03",
+        "RENTAL_LEAD_GOAL_ID": "111",
+        "RENTAL_FILTER_GOAL_ID": "222",
+        "RENTAL_REQUEST_GOAL_ID": "333",
+    }
+    today = date(2026, 8, 5)
+    sample = {
+        "totals": [1.0, 3.0, 2.0],
+        "data": [
+            {"dimensions": [{"name": "2026-08-05"}], "metrics": [1, 1, 2]},
+            {"dimensions": [{"name": "2026-08-03"}], "metrics": [0, 2, 0]},
+        ],
+    }
+
+    def collect(self, response, *, overrides=None, previous=None, today=None):
+        config = {**self.env, **(overrides or {})}
+        with (
+            mock.patch.dict(os.environ, config, clear=True),
+            mock.patch.object(report, "log"),
+            mock.patch.object(report, "collect_report", return_value={"bns": True}) as bns,
+            mock.patch.object(report, "metrika_get", side_effect=[response]) as fetch,
+            mock.patch("builtins.open", mock.mock_open(read_data=json.dumps(previous or {}))),
+        ):
+            result = report.collect_reports("token", today or self.today)
+        bns.assert_called_once_with("token", today or self.today)
+        self.assertTrue(result["bns"])
+        if result["rental_status"] == "invalid":
+            fetch.assert_not_called()
+        else:
+            fetch.assert_called_once()
+            self.params = fetch.call_args.args[1]
+        return result
+
+    def test_only_three_counter_goals_since_launch_with_confirmed_totals(self):
+        result = self.collect(self.sample)
+        self.assertEqual(result["rental_status"], "events")
+        self.assertEqual(self.params, {
+            "ids": report.COUNTER_ID, "dimensions": "ym:s:date", "sort": "ym:s:date",
+            "metrics": "ym:s:goal111reaches,ym:s:goal222reaches,ym:s:goal333reaches",
+            "date1": "2026-08-03", "date2": "2026-08-05", "accuracy": "full", "limit": 30,
+        })
+        rental = result["rental"]
+        self.assertEqual(set(rental), {"meta", "goals", "daily"})
+        self.assertTrue(rental["meta"].pop("updated_at").endswith("+03:00"))
+        self.assertEqual(rental["meta"], {
+            "scope": "rental_events", "counter_id": int(report.COUNTER_ID),
+            "period_from": "2026-08-03", "period_to": "2026-08-05", "tracking_from": "2026-08-03",
+        })
+        self.assertEqual(rental["daily"], [
+            {"date": "2026-08-03", "leads": 0, "requests": 0, "filters": 2},
+            {"date": "2026-08-04", "leads": 0, "requests": 0, "filters": 0},
+            {"date": "2026-08-05", "leads": 1, "requests": 2, "filters": 1},
+        ])
+        self.assertEqual([(g["id"], g["kind"], g["count"]) for g in rental["goals"]],
+                         [(111, "lead", 1), (222, "filter", 3), (333, "request", 2)])
+
+    def test_window_is_capped_and_first_day_is_included(self):
+        empty = {"data": [], "totals": [[0, 0, 0]]}
+        for start, first, length in [
+            ("2026-08-05", "2026-08-05", 1), ("2026-01-01", "2026-07-07", 30),
+        ]:
+            with self.subTest(start=start):
+                result = self.collect(empty, overrides={"RENTAL_TRACKING_FROM": start})
+                self.assertEqual(self.params["date1"], first)
+                self.assertEqual(len(result["rental"]["daily"]), length)
+                self.assertEqual(result["rental"]["meta"]["tracking_from"], start)
+
+    def test_invalid_inputs_never_call_the_events_api(self):
+        bad = [
+            {"RENTAL_TRACKING_FROM": value}
+            for value in ("", "20260803", "2026-02-29", "2026-08-06")
+        ]
+        bad.extend({"RENTAL_FILTER_GOAL_ID": str(g[0])} for g in report.BNS.goals)
+        for key in ("RENTAL_LEAD_GOAL_ID", "RENTAL_FILTER_GOAL_ID", "RENTAL_REQUEST_GOAL_ID"):
+            bad.extend({key: value} for value in ("", "0", "1.5", "9007199254740992"))
+        bad.append({"RENTAL_REQUEST_GOAL_ID": "111"})
+        for change in bad:
+            with self.subTest(change=change):
+                self.assertEqual(self.collect(self.sample, overrides=change),
+                                 {"bns": True, "rental_status": "invalid"})
+
+    def test_no_fabricated_totals_for_malformed_or_partial_responses(self):
+        row = self.sample["data"][0]
+        for response in [
+            {"data": []}, {"data": [], "totals": []}, {**self.sample, "totals": [2, 3, 1]},
+            {**self.sample, "total_rows": 3}, {**self.sample, "sampled": True},
+            {**self.sample, "data": [row, row]},
+            {**self.sample, "data": [{**row, "dimensions": [{"name": "2026-07-03"}]}]},
+            *[{"data": [{**row, "metrics": values}], "totals": values}
+              for values in ([1, 2], [1, 2, -1], [1, 2, None], [0.1, 2, 0], [1, 2, False])],
+        ]:
+            with self.subTest(response=response):
+                self.assertEqual(self.collect(response), {"bns": True, "rental_status": "error"})
+
+    def test_failure_reuses_only_an_intact_matching_snapshot(self):
+        old = self.collect(self.sample)
+        new = self.collect(TimeoutError(), previous=old, today=date(2026, 8, 6))
+        self.assertEqual(new["rental_status"], "events_stale")
+        self.assertEqual(new["rental"], old["rental"])
+        for change in [{"RENTAL_REQUEST_GOAL_ID": "444"}, {"RENTAL_TRACKING_FROM": "2026-08-02"}]:
+            self.assertEqual(self.collect(TimeoutError(), overrides=change, previous=old),
+                             {"bns": True, "rental_status": "error"})
+        for key, value in [("counter_id", 999), ("scope", "other"), ("campaign_id", 123)]:
+            with mock.patch.dict(old["rental"]["meta"], {key: value}):
+                self.assertEqual(self.collect(TimeoutError(), previous=old)["rental_status"], "error")
+        old["rental"]["daily"][0]["leads"] = 42
+        self.assertEqual(self.collect(TimeoutError(), previous=old)["rental_status"], "error")
+
+
 if __name__ == "__main__":
     unittest.main()

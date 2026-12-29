@@ -543,6 +543,18 @@ dd {
   font-weight: 500;
   margin-top: 3px;
 }
+.event-source {
+  padding: 18px clamp(18px, 3vw, 48px);
+  font-size: 14px;
+}
+.event-source p,
+.event-help p {
+  margin-top: 6px;
+  line-height: 1.55;
+}
+.event-help p {
+  font-size: 14px;
+}
 .missing {
   padding-block: 56px;
   border-radius: var(--edge);

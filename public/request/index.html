@@ -139,16 +139,24 @@
         color: var(--error);
         font-size: 14px;
       }
-      .error span {
+      .direct,
+      .direct span {
         display: flex;
+        align-items: center;
+        justify-content: center;
         flex-wrap: wrap;
         gap: 0 16px;
+        color: var(--muted);
+        font-size: 13px;
       }
-      .error span a {
+      .direct a {
         display: inline-flex;
         align-items: center;
         font-weight: 700;
         min-height: 44px;
+      }
+      .direct a:hover {
+        text-decoration-color: var(--action);
       }
       .error:empty {
         display: none;
@@ -349,10 +357,16 @@
             ></span
           >
         </label>
-        <p id="form-error" class="error" role="alert"></p>
         <button id="submit-button" type="submit" disabled>
           Отправить заявку <span aria-hidden="true">→</span>
         </button>
+        <div id="form-error">
+          <p id="form-error-message" class="error" role="alert"></p>
+          <nav class="direct" aria-label="Написать напрямую" hidden>
+            Написать напрямую
+            <span id="direct-links"></span>
+          </nav>
+        </div>
       </form>
       <section id="form-success" class="success" role="status" tabindex="-1" hidden>
         <h2>Заявка отправлена</h2>
@@ -369,7 +383,7 @@
         const form = document.querySelector("form");
         const button = document.getElementById("submit-button");
         const buttonText = button.textContent;
-        const error = document.getElementById("form-error");
+        const error = document.getElementById("form-error-message");
         const success = document.getElementById("form-success");
         const content = document.querySelector("main");
 
@@ -576,7 +590,6 @@
               phone.href = "tel:+79180039374";
               phone.textContent = "+7 (918) 003-93-74";
               error.append(" Можно позвонить по номеру ", phone, ".");
-              error.dispatchEvent(new Event("delivery-error"));
               button.disabled = false;
               button.textContent = buttonText;
               resize();
