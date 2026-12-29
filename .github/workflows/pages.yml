@@ -41,6 +41,12 @@ jobs:
       - name: Build
         run: npm run build:pages
 
+      - name: Проверить сайт и отчёт перед публикацией
+        run: |
+          python3 -m unittest discover -s tests
+          node --test tests/report-stats.test.mjs
+          test ! -e dist/report-demo
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -49,3 +55,14 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Проверить приёмник заявок без отправки формы
+        shell: bash
+        run: |
+          if ! curl --fail --silent --show-error --max-time 12 --retry 1 \
+            https://leads.62.60.248.177.nip.io/health |
+            jq -e '.status == "ok" and .telegram_configured == true and .dry_run == false' >/dev/null; then
+            echo "::warning::Не удалось подтвердить готовность приёмника заявок."
+          else
+            echo "Приёмник заявок доступен, отправка включена."
+          fi

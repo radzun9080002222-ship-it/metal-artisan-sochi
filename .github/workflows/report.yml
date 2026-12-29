@@ -84,6 +84,11 @@ jobs:
       - name: Build
         run: npm run build:pages
 
+      - name: Проверить собранные страницы и исключить демо
+        run: |
+          python -m unittest discover -s tests -p test_public_site.py
+          test ! -e dist/report-demo
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
