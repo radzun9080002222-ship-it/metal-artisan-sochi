@@ -3,9 +3,9 @@
     "campaign_id": 712813448,
     "campaign_name": "БНС | Краснодарский край | Поиск | ЕПК",
     "counter_id": 110755114,
-    "updated_at": "2026-12-29T15:14:02+03:00",
-    "period_from": "2026-11-30",
-    "period_to": "2026-12-29",
+    "updated_at": "2026-12-30T14:42:48+03:00",
+    "period_from": "2026-12-01",
+    "period_to": "2026-12-30",
     "week_from": "2026-12-28",
     "budget_week": 10000,
     "cpc_cap": 220,
@@ -16,27 +16,27 @@
     "filter_granularity": "day"
   },
   "totals": {
-    "spend": 529.71,
+    "spend": 459.38,
     "impressions": null,
-    "clicks": 9,
+    "clicks": 8,
     "ctr": null,
-    "cpc": 58.86,
+    "cpc": 57.42,
     "leads_total": 0,
     "contact_actions_total": 0,
     "conversion_rate": 0.0,
     "cpl": null,
-    "bounce_rate": 12.5
+    "bounce_rate": 15.4
   },
   "weekly": {
     "spend": 0.0,
     "clicks": 0
   },
   "metrika": {
-    "visits": 16,
-    "users": 10,
-    "bounce_rate": 12.5,
-    "page_depth": 1.12,
-    "avg_duration_sec": 26
+    "visits": 13,
+    "users": 9,
+    "bounce_rate": 15.4,
+    "page_depth": 1.15,
+    "avg_duration_sec": 29
   },
   "goals": [
     {
@@ -76,26 +76,6 @@
     }
   ],
   "daily": [
-    {
-      "date": "2026-11-30",
-      "spend": 70.33,
-      "impressions": null,
-      "clicks": 1,
-      "visits": 3,
-      "users": 2,
-      "bounce_rate": 0.0,
-      "page_depth": 1.0,
-      "avg_duration_sec": 15,
-      "goals": {
-        "584981732": 0,
-        "584982228": 0,
-        "584982462": 0,
-        "584982463": 0,
-        "585122111": 0
-      },
-      "leads": 0,
-      "contact_actions": 0
-    },
     {
       "date": "2026-12-01",
       "spend": 0.0,
@@ -675,18 +655,29 @@
       },
       "leads": 0,
       "contact_actions": 0
+    },
+    {
+      "date": "2026-12-30",
+      "spend": 0.0,
+      "impressions": null,
+      "clicks": 0,
+      "visits": 0,
+      "users": 0,
+      "bounce_rate": null,
+      "page_depth": null,
+      "avg_duration_sec": null,
+      "goals": {
+        "584981732": 0,
+        "584982228": 0,
+        "584982462": 0,
+        "584982463": 0,
+        "585122111": 0
+      },
+      "leads": 0,
+      "contact_actions": 0
     }
   ],
   "queries": [
-    {
-      "query": "изготовление металлического каркаса здания заказать",
-      "keyword": "изготовление армокаркасов -бнс",
-      "impressions": null,
-      "clicks": 1,
-      "spend": 70.33,
-      "leads": null,
-      "date": "2026-11-30"
-    },
     {
       "query": "вес арматурного каркаса для сваи 200мм",
       "keyword": "арматурные каркасы для свай -буронабивной -бнс",
@@ -763,20 +754,26 @@
   "notes": [
     "Расходы и клики получены из отчёта Метрики «Директ, расходы» по кампании №712813448.",
     "Показы и CTR без доступа к Direct API недоступны и в отчёте не рассчитываются.",
-    "Накоплено 9 кликов. Для выводов о масштабировании нужно не менее 30 — пока это наблюдения, а не статистика."
+    "Накоплено 8 кликов. Для выводов о масштабировании нужно не менее 30 — пока это наблюдения, а не статистика."
   ],
   "rental": {
     "meta": {
       "scope": "rental_events",
       "counter_id": 110755114,
       "period_from": "2026-12-29",
-      "period_to": "2026-12-29",
-      "updated_at": "2026-12-29T15:14:02+03:00",
+      "period_to": "2026-12-30",
+      "updated_at": "2026-12-30T14:42:49+03:00",
       "tracking_from": "2026-12-29"
     },
     "daily": [
       {
         "date": "2026-12-29",
+        "leads": 0,
+        "filters": 0,
+        "requests": 0
+      },
+      {
+        "date": "2026-12-30",
         "leads": 0,
         "filters": 0,
         "requests": 0
